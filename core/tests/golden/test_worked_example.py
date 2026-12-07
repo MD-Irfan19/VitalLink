@@ -1,13 +1,16 @@
-"""Golden fixture validation and Phase 2 solver acceptance stubs."""
+"""Golden fixture validation and Phase 2 solver acceptance tests."""
 
 from __future__ import annotations
 
-import importlib
 import json
 from pathlib import Path
 from typing import Any
 
-import pytest
+from vitallink_core.config import BloodGroup
+from vitallink_core.mechanisms.access_rules import OpenAccess, ReciprocityAccess, export_cap
+from vitallink_core.optimization.allocator import clear
+from vitallink_core.optimization.local_first import local_first
+from vitallink_core.types import HospitalState, Scenario, Weights
 
 FIXTURE_PATH = Path(__file__).resolve().parent / "worked_example.json"
 
@@ -15,6 +18,26 @@ FIXTURE_PATH = Path(__file__).resolve().parent / "worked_example.json"
 def _load_worked_example() -> dict[str, Any]:
     data: dict[str, Any] = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
     return data
+
+
+def _build_worked_example_state_and_scenario() -> tuple[HospitalState, Scenario, Weights]:
+    fixture = _load_worked_example()
+    inputs = fixture["inputs"]
+    hospitals: tuple[str, ...] = tuple(str(h) for h in fixture["hospitals"])
+    group: BloodGroup = "O+"
+    inventory: dict[tuple[str, BloodGroup], int] = {
+        (h, group): int(inputs["inventory"][h]["O+"]) for h in hospitals
+    }
+    reserve: dict[tuple[str, BloodGroup], int] = {
+        (h, group): int(inputs["reserve"][h]["O+"]) for h in hospitals
+    }
+    demand: dict[tuple[str, BloodGroup], int] = {
+        (h, group): int(inputs["demand"][h]["O+"]) for h in hospitals
+    }
+    state = HospitalState(hospitals=hospitals, inventory=inventory, reserve=reserve)
+    scenario = Scenario(demand=demand, probability=1.0)
+    weights = Weights(lambda_t=1, lambda_p=1, kappa=1)
+    return state, scenario, weights
 
 
 def test_worked_example_fixture_loads_successfully() -> None:
@@ -88,40 +111,61 @@ def test_worked_example_reciprocity_reference_values() -> None:
     ]
 
 
-@pytest.mark.xfail(
-    reason="Phase 0 gate: local-first solver is not implemented until Phase 2.",
-    raises=(AttributeError, ImportError, NotImplementedError),
-    strict=True,
-)
 def test_solver_reproduces_worked_example_local_first() -> None:
-    """Acceptance test for Phase 2 local-first step against golden residuals."""
-    _load_worked_example()
-    local_first_mod = importlib.import_module("vitallink_core.optimization.local_first")
-    _local_first_fn = local_first_mod.local_first
-    raise AssertionError("Expected local_first symbol to be missing in Phase 0.")
+    """Acceptance test for Phase 2 local-first step and full-sharing export caps."""
+    fixture = _load_worked_example()
+    state, scenario, _ = _build_worked_example_state_and_scenario()
+
+    res = local_first(state, scenario)
+    expected_lf = fixture["expected_local_first"]
+    for h in state.hospitals:
+        assert res.local_exact_match[(h, "O+")] == expected_lf["local_exact_match"][h]["O+"]
+        assert res.residual_inventory[(h, "O+")] == expected_lf["residual_inventory"][h]["O+"]
+        assert res.residual_demand[(h, "O+")] == expected_lf["residual_demand"][h]["O+"]
+
+    expected_caps = fixture["expected_export_caps_at_full_sharing"]["export_caps"]
+    for h in state.hospitals:
+        cap = export_cap(1.0, res.residual_inventory[(h, "O+")], state.reserve.get((h, "O+"), 0))
+        assert cap == expected_caps[h]["O+"]
 
 
-@pytest.mark.xfail(
-    reason="Phase 0 gate: min-cost flow allocator (M1 open access) not implemented until Phase 2.",
-    raises=(AttributeError, ImportError, NotImplementedError),
-    strict=True,
-)
 def test_solver_reproduces_worked_example_open_access() -> None:
     """Acceptance test for Phase 2 allocator under M1 open access (unmet at B: 15, 9, 3)."""
-    _load_worked_example()
-    allocator_mod = importlib.import_module("vitallink_core.optimization.allocator")
-    _clear_fn = allocator_mod.clear
-    raise AssertionError("Expected clear symbol to be missing in Phase 0.")
+    fixture = _load_worked_example()
+    state, scenario, weights = _build_worked_example_state_and_scenario()
+    rule = OpenAccess()
+
+    for entry in fixture["cases"]["open_access"]["entries"]:
+        profile = {h: float(entry["sharing_levels"][h]) for h in state.hospitals}
+        alloc = clear(state, scenario, profile, rule, weights)
+
+        for h in state.hospitals:
+            assert alloc.export_caps[(h, "O+")] == entry["export_caps"][h]
+            assert alloc.inflow_caps[(h, "O+")] == entry["inflow_caps"][h]
+
+        received_at_b = sum(
+            qty for (_, dst, _, r), qty in alloc.transfers.items() if dst == "B" and r == "O+"
+        )
+        assert received_at_b == entry["expected_units_received_at_B"]
+        assert alloc.unmet[("B", "O+")] == entry["expected_unmet_demand_at_B"]
 
 
-@pytest.mark.xfail(
-    reason="Phase 0 gate: min-cost flow allocator (M2 reciprocity) not implemented until Phase 2.",
-    raises=(AttributeError, ImportError, NotImplementedError),
-    strict=True,
-)
 def test_solver_reproduces_worked_example_reciprocity() -> None:
     """Acceptance test for Phase 2 allocator under M2 reciprocity (unmet at B: 15, 8, 3)."""
-    _load_worked_example()
-    access_mod = importlib.import_module("vitallink_core.mechanisms.access_rules")
-    _reciprocity_cls = access_mod.ReciprocityAccess
-    raise AssertionError("Expected ReciprocityAccess symbol to be missing in Phase 0.")
+    fixture = _load_worked_example()
+    state, scenario, weights = _build_worked_example_state_and_scenario()
+    rule = ReciprocityAccess()
+
+    for entry in fixture["cases"]["reciprocity"]["entries"]:
+        profile = {h: float(entry["sharing_levels"][h]) for h in state.hospitals}
+        alloc = clear(state, scenario, profile, rule, weights)
+
+        for h in state.hospitals:
+            assert alloc.export_caps[(h, "O+")] == entry["export_caps"][h]
+            assert alloc.inflow_caps[(h, "O+")] == entry["inflow_caps"][h]
+
+        received_at_b = sum(
+            qty for (_, dst, _, r), qty in alloc.transfers.items() if dst == "B" and r == "O+"
+        )
+        assert received_at_b == entry["expected_units_received_at_B"]
+        assert alloc.unmet[("B", "O+")] == entry["expected_unmet_demand_at_B"]

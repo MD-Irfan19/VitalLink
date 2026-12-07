@@ -3,10 +3,12 @@ members = ["core", "api"]
 
 [dependency-groups]
 dev = [
+  "hypothesis>=6.115,<7",
   "mypy>=1.11,<2",
   "pre-commit>=4.0,<5",
   "pytest>=8.3,<9",
   "ruff>=0.7,<1",
+  "scipy>=1.14,<2",
   "types-PyYAML>=6.0.12,<7",
 ]
 
@@ -24,6 +26,10 @@ python_version = "3.12"
 strict = true
 mypy_path = ["core/src"]
 files = ["core/src", "core/tests"]
+
+[[tool.mypy.overrides]]
+module = ["ortools.*", "scipy.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["core/tests"]

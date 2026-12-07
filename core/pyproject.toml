@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Pure mathematical core for VitalLink inter-hospital blood inventory sharing."
 requires-python = ">=3.12,<3.13"
 dependencies = [
+  "ortools>=9.11,<10",
   "pydantic>=2.9,<3",
   "PyYAML>=6.0,<7",
 ]
