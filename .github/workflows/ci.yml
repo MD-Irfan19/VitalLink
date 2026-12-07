@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  core-checks:
+    name: Lint, Typecheck, and Test (Python Core)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv and set up Python
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+          python-version-file: .python-version
+
+      - name: Install dependencies reproducibly
+        run: uv sync --locked --package vitallink-core --dev
+
+      - name: Run Ruff lint
+        run: uv run ruff check .
+
+      - name: Run Ruff format check
+        run: uv run ruff format --check .
+
+      - name: Run mypy strict type check
+        run: uv run mypy
+
+      - name: Run pytest suite
+        run: uv run pytest

@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "title": "Three-Hospital Worked Example (Mechanics Only)",
+  "source": "docs/PROJECT_OVERVIEW.md Section 11",
+  "note": "Reference mechanics fixture illustrating local-first allocation, export caps, and inflow caps. Not a simulation result and no Nash equilibrium is claimed.",
+  "blood_groups": ["O+"],
+  "hospitals": ["A", "B", "C"],
+  "inputs": {
+    "inventory": {
+      "A": { "O+": 30 },
+      "B": { "O+": 5 },
+      "C": { "O+": 15 }
+    },
+    "demand": {
+      "A": { "O+": 10 },
+      "B": { "O+": 20 },
+      "C": { "O+": 12 }
+    },
+    "reserve": {
+      "A": { "O+": 8 },
+      "B": { "O+": 0 },
+      "C": { "O+": 5 }
+    }
+  },
+  "expected_local_first": {
+    "local_exact_match": {
+      "A": { "O+": 10 },
+      "B": { "O+": 5 },
+      "C": { "O+": 12 }
+    },
+    "residual_inventory": {
+      "A": { "O+": 20 },
+      "B": { "O+": 0 },
+      "C": { "O+": 3 }
+    },
+    "residual_demand": {
+      "A": { "O+": 0 },
+      "B": { "O+": 15 },
+      "C": { "O+": 0 }
+    }
+  },
+  "expected_export_caps_at_full_sharing": {
+    "sharing_level": 1,
+    "export_caps": {
+      "A": { "O+": 12 },
+      "B": { "O+": 0 },
+      "C": { "O+": 0 }
+    }
+  },
+  "cases": {
+    "open_access": {
+      "mechanism": "M1",
+      "description": "Open access: B's inflow cap equals its residual demand (15) regardless of B's sharing level.",
+      "inflow_cap_B": 15,
+      "entries": [
+        {
+          "sharing_levels": { "A": 0, "B": 0, "C": 0 },
+          "export_caps": { "A": 0, "B": 0, "C": 0 },
+          "inflow_caps": { "A": 0, "B": 15, "C": 0 },
+          "expected_units_received_at_B": 0,
+          "expected_unmet_demand_at_B": 15
+        },
+        {
+          "sharing_levels": { "A": 0.5, "B": 0, "C": 0 },
+          "export_caps": { "A": 6, "B": 0, "C": 0 },
+          "inflow_caps": { "A": 0, "B": 15, "C": 0 },
+          "expected_units_received_at_B": 6,
+          "expected_unmet_demand_at_B": 9
+        },
+        {
+          "sharing_levels": { "A": 1, "B": 0, "C": 0 },
+          "export_caps": { "A": 12, "B": 0, "C": 0 },
+          "inflow_caps": { "A": 0, "B": 15, "C": 0 },
+          "expected_units_received_at_B": 12,
+          "expected_unmet_demand_at_B": 3
+        }
+      ]
+    },
+    "reciprocity": {
+      "mechanism": "M2",
+      "description": "Reciprocity with A's sharing level fixed at 1 (export cap E_A = 12): B's inflow cap is floor(a_B * 15).",
+      "fixed_sharing_levels": { "A": 1 },
+      "export_cap_A": 12,
+      "entries": [
+        {
+          "sharing_levels": { "A": 1, "B": 0, "C": 0 },
+          "export_caps": { "A": 12, "B": 0, "C": 0 },
+          "inflow_caps": { "A": 0, "B": 0, "C": 0 },
+          "expected_units_received_at_B": 0,
+          "expected_unmet_demand_at_B": 15
+        },
+        {
+          "sharing_levels": { "A": 1, "B": 0.5, "C": 0 },
+          "export_caps": { "A": 12, "B": 0, "C": 0 },
+          "inflow_caps": { "A": 0, "B": 7, "C": 0 },
+          "expected_units_received_at_B": 7,
+          "expected_unmet_demand_at_B": 8
+        },
+        {
+          "sharing_levels": { "A": 1, "B": 1, "C": 0 },
+          "export_caps": { "A": 12, "B": 0, "C": 0 },
+          "inflow_caps": { "A": 0, "B": 15, "C": 0 },
+          "expected_units_received_at_B": 12,
+          "expected_unmet_demand_at_B": 3
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,193 @@
+# Synthetic baseline experiment configuration for VitalLink (Phase 0 sample).
+# All quantities are synthetic and follow docs/PROJECT_OVERVIEW.md.
+
+experiment:
+  name: baseline_n3_sample
+  seed: 20261207
+  sharing_levels: [0, 0.5, 1]
+  mechanisms: [M0, M1, M2, M3-pool, M3-opt]
+  monte_carlo_draws: 0
+  discount_factor: 0.85
+
+weights:
+  lambda_s: 1000
+  lambda_t: 1
+  lambda_p: 2
+  eta_bar: 50
+  kappa: 1
+  theta: 0.5
+
+hospitals:
+  - id: H1
+    name: Central Metro Hospital
+    inventory:
+      O-: 10
+      O+: 30
+      A-: 6
+      A+: 20
+      B-: 4
+      B+: 10
+      AB-: 2
+      AB+: 6
+    reserve:
+      O-: 4
+      O+: 8
+      A-: 2
+      A+: 6
+      B-: 1
+      B+: 3
+      AB-: 1
+      AB+: 2
+
+  - id: H2
+    name: Northside General
+    inventory:
+      O-: 4
+      O+: 12
+      A-: 3
+      A+: 10
+      B-: 2
+      B+: 6
+      AB-: 1
+      AB+: 3
+    reserve:
+      O-: 2
+      O+: 4
+      A-: 1
+      A+: 3
+      B-: 1
+      B+: 2
+      AB-: 0
+      AB+: 1
+
+  - id: H3
+    name: Harbor Community Medical
+    inventory:
+      O-: 6
+      O+: 18
+      A-: 4
+      A+: 14
+      B-: 3
+      B+: 8
+      AB-: 2
+      AB+: 4
+    reserve:
+      O-: 2
+      O+: 5
+      A-: 1
+      A+: 4
+      B-: 1
+      B+: 2
+      AB-: 1
+      AB+: 1
+
+transport_costs:
+  H1:
+    H1: 0
+    H2: 4
+    H3: 6
+  H2:
+    H1: 4
+    H2: 0
+    H3: 5
+  H3:
+    H1: 6
+    H2: 5
+    H3: 0
+
+scenarios:
+  - id: normal
+    name: Normal baseline demand
+    probability: 0.5
+    demand:
+      H1:
+        O-: 6
+        O+: 16
+        A-: 4
+        A+: 12
+        B-: 2
+        B+: 6
+        AB-: 1
+        AB+: 3
+      H2:
+        O-: 4
+        O+: 10
+        A-: 3
+        A+: 8
+        B-: 2
+        B+: 5
+        AB-: 1
+        AB+: 2
+      H3:
+        O-: 4
+        O+: 12
+        A-: 3
+        A+: 10
+        B-: 2
+        B+: 6
+        AB-: 1
+        AB+: 3
+
+  - id: surge_h2
+    name: Demand surge at Northside General
+    probability: 0.3
+    demand:
+      H1:
+        O-: 5
+        O+: 12
+        A-: 3
+        A+: 10
+        B-: 2
+        B+: 5
+        AB-: 1
+        AB+: 2
+      H2:
+        O-: 8
+        O+: 24
+        A-: 6
+        A+: 18
+        B-: 4
+        B+: 10
+        AB-: 2
+        AB+: 5
+      H3:
+        O-: 4
+        O+: 12
+        A-: 3
+        A+: 9
+        B-: 2
+        B+: 5
+        AB-: 1
+        AB+: 2
+
+  - id: surge_o_neg
+    name: System-wide O- demand spike
+    probability: 0.2
+    demand:
+      H1:
+        O-: 10
+        O+: 14
+        A-: 4
+        A+: 10
+        B-: 2
+        B+: 5
+        AB-: 1
+        AB+: 2
+      H2:
+        O-: 7
+        O+: 12
+        A-: 3
+        A+: 8
+        B-: 2
+        B+: 5
+        AB-: 1
+        AB+: 2
+      H3:
+        O-: 8
+        O+: 12
+        A-: 3
+        A+: 9
+        B-: 2
+        B+: 5
+        AB-: 1
+        AB+: 2

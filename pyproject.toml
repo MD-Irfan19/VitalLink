@@ -1,0 +1,30 @@
+[tool.uv.workspace]
+members = ["core", "api"]
+
+[dependency-groups]
+dev = [
+  "mypy>=1.11,<2",
+  "pre-commit>=4.0,<5",
+  "pytest>=8.3,<9",
+  "ruff>=0.7,<1",
+  "types-PyYAML>=6.0.12,<7",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["core/src", "core/tests", "api"]
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = ["core/src"]
+files = ["core/src", "core/tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["core/tests"]
+addopts = "-ra"
