@@ -1,0 +1,191 @@
+experiment:
+  name: custom_hospital_scenario
+  seed: 20261210
+  sharing_levels: [0, 0.5, 1]
+  mechanisms: [M0, M1, M2, M3-pool, M3-opt]
+  experiments: [E1, E2, E3, E4, E5, E6, E7]
+  monte_carlo_draws: 0
+  discount_factor: 0.85
+
+weights:
+  lambda_s: 1000
+  lambda_t: 1
+  lambda_p: 2
+  eta_bar: 50
+  kappa: 1
+  theta: 0.5
+
+hospitals:
+  - id: H1
+    name: Hospital 1
+    inventory:
+      O-: 20
+      O+: 30
+      A-: 12
+      A+: 25
+      B-: 10
+      B+: 18
+      AB-: 5
+      AB+: 8
+    reserve:
+      O-: 5
+      O+: 5
+      A-: 3
+      A+: 5
+      B-: 2
+      B+: 4
+      AB-: 1
+      AB+: 2
+
+  - id: H2
+    name: Hospital 2
+    inventory:
+      O-: 8
+      O+: 18
+      A-: 20
+      A+: 12
+      B-: 15
+      B+: 10
+      AB-: 6
+      AB+: 5
+    reserve:
+      O-: 2
+      O+: 4
+      A-: 4
+      A+: 3
+      B-: 3
+      B+: 2
+      AB-: 1
+      AB+: 1
+
+  - id: H3
+    name: Hospital 3
+    inventory:
+      O-: 15
+      O+: 10
+      A-: 8
+      A+: 15
+      B-: 8
+      B+: 20
+      AB-: 4
+      AB+: 10
+    reserve:
+      O-: 4
+      O+: 2
+      A-: 2
+      A+: 4
+      B-: 2
+      B+: 5
+      AB-: 1
+      AB+: 2
+
+transport_costs:
+  H1:
+    H1: 0
+    H2: 2
+    H3: 4
+  H2:
+    H1: 2
+    H2: 0
+    H3: 3
+  H3:
+    H1: 4
+    H2: 3
+    H3: 0
+
+scenarios:
+  - id: normal
+    name: Normal
+    probability: 0.60
+    demand:
+      H1:
+        O-: 8
+        O+: 14
+        A-: 5
+        A+: 18
+        B-: 6
+        B+: 10
+        AB-: 2
+        AB+: 4
+      H2:
+        O-: 10
+        O+: 12
+        A-: 12
+        A+: 8
+        B-: 12
+        B+: 8
+        AB-: 3
+        AB+: 3
+      H3:
+        O-: 7
+        O+: 8
+        A-: 4
+        A+: 10
+        B-: 5
+        B+: 14
+        AB-: 2
+        AB+: 6
+
+  - id: surge_h2
+    name: H2 Surge
+    probability: 0.25
+    demand:
+      H1:
+        O-: 8
+        O+: 14
+        A-: 5
+        A+: 18
+        B-: 6
+        B+: 10
+        AB-: 2
+        AB+: 4
+      H2:
+        O-: 14
+        O+: 16
+        A-: 16
+        A+: 11
+        B-: 16
+        B+: 11
+        AB-: 4
+        AB+: 4
+      H3:
+        O-: 7
+        O+: 8
+        A-: 4
+        A+: 10
+        B-: 5
+        B+: 14
+        AB-: 2
+        AB+: 6
+
+  - id: surge_o_neg
+    name: O- Surge
+    probability: 0.15
+    demand:
+      H1:
+        O-: 13
+        O+: 14
+        A-: 5
+        A+: 18
+        B-: 6
+        B+: 10
+        AB-: 2
+        AB+: 4
+      H2:
+        O-: 15
+        O+: 12
+        A-: 12
+        A+: 8
+        B-: 12
+        B+: 8
+        AB-: 3
+        AB+: 3
+      H3:
+        O-: 12
+        O+: 8
+        A-: 4
+        A+: 10
+        B-: 5
+        B+: 14
+        AB-: 2
+        AB+: 6
