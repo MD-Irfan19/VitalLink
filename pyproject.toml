@@ -1,5 +1,5 @@
 [tool.uv.workspace]
-members = ["core", "api"]
+members = ["core", "cli", "api"]
 
 [dependency-groups]
 dev = [
@@ -15,7 +15,7 @@ dev = [
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-src = ["core/src", "core/tests", "api"]
+src = ["core/src", "core/tests", "cli/src", "cli/tests", "api"]
 extend-exclude = ["docs"]
 
 [tool.ruff.lint]
@@ -24,13 +24,13 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-mypy_path = ["core/src"]
-files = ["core/src", "core/tests"]
+mypy_path = ["core/src", "cli/src"]
+files = ["core/src", "core/tests", "cli/src", "cli/tests"]
 
 [[tool.mypy.overrides]]
-module = ["ortools.*", "scipy.*"]
+module = ["ortools.*", "pandas.*", "pyarrow.*", "scipy.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-testpaths = ["core/tests"]
+testpaths = ["core/tests", "cli/tests"]
 addopts = "-ra"

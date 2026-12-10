@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vitallink-cli"
+version = "0.1.0"
+description = "Thin Typer CLI for running, verifying, and publishing VitalLink experiments."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "typer>=0.15,<1",
+  "vitallink-core",
+]
+
+[project.scripts]
+vitallink = "vitallink_cli.main:main"
+
+[tool.uv.sources]
+vitallink-core = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vitallink_cli"]

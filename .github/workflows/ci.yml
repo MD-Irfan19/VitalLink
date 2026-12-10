@@ -22,7 +22,7 @@ jobs:
           python-version-file: .python-version
 
       - name: Install dependencies reproducibly
-        run: uv sync --locked --package vitallink-core --dev
+        run: uv sync --locked --package vitallink-core --package vitallink-cli --dev
 
       - name: Run Ruff lint
         run: uv run ruff check .

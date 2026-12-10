@@ -28,10 +28,18 @@ from pydantic import (
 
 BloodGroup = Literal["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"]
 MechanismCode = Literal["M0", "M1", "M2", "M3-pool", "M3-opt"]
+ExperimentCode = Literal["E1", "E2", "E3", "E4", "E5", "E6", "E7"]
+SweepParameter = Literal["reserve_scale", "theta", "transport_scale", "surge_scale", "eta_bar"]
+RepeatedGameTarget = Literal["full_sharing", "social_optimum"]
 
 BLOOD_GROUPS: tuple[BloodGroup, ...] = ("O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+")
 FROZEN_SHARING_LEVELS: tuple[float, ...] = (0.0, 0.5, 1.0)
 DEFAULT_MECHANISMS: tuple[MechanismCode, ...] = ("M0", "M1", "M2", "M3-pool", "M3-opt")
+DEFAULT_EXPERIMENTS: tuple[ExperimentCode, ...] = ("E1", "E2", "E3", "E4", "E5", "E6", "E7")
+DEFAULT_REPEATED_GAME_TARGETS: tuple[RepeatedGameTarget, ...] = (
+    "full_sharing",
+    "social_optimum",
+)
 MIN_HOSPITALS = 3
 MAX_HOSPITALS = 5
 PROBABILITY_SUM_TOLERANCE = 1e-6
@@ -177,6 +185,35 @@ class ScenarioSetConfig(StrictModel):
         return self
 
 
+class SensitivityGrid2DConfig(StrictModel):
+    """Optional two-parameter Cartesian sweep specification for E7."""
+
+    param1: SweepParameter
+    values1: list[NonNegativeFloat] = Field(min_length=1)
+    param2: SweepParameter
+    values2: list[NonNegativeFloat] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _validate_grid(self) -> Self:
+        if self.param1 == self.param2:
+            raise ValueError("2D sweep param1 and param2 must be distinct parameters.")
+        for pname, vals in ((self.param1, self.values1), (self.param2, self.values2)):
+            if pname == "theta" and any(v > 1.0 for v in vals):
+                raise ValueError(f"Sweep values for theta must lie in [0, 1]; got {vals}.")
+        return self
+
+
+class SensitivityConfig(StrictModel):
+    """Optional E7 one-parameter-at-a-time and 2D sensitivity sweep definitions."""
+
+    reserve_scale: list[NonNegativeFloat] | None = Field(default=None, min_length=1)
+    theta: list[UnitIntervalFloat] | None = Field(default=None, min_length=1)
+    transport_scale: list[NonNegativeFloat] | None = Field(default=None, min_length=1)
+    surge_scale: list[NonNegativeFloat] | None = Field(default=None, min_length=1)
+    eta_bar: list[NonNegativeFloat] | None = Field(default=None, min_length=1)
+    grid_2d: SensitivityGrid2DConfig | None = None
+
+
 class ExperimentConfig(StrictModel):
     """Experiment-level execution and strategy-space parameters."""
 
@@ -190,6 +227,16 @@ class ExperimentConfig(StrictModel):
         default_factory=lambda: list(DEFAULT_MECHANISMS),
         min_length=1,
     )
+    experiments: list[ExperimentCode] = Field(
+        default_factory=lambda: list(DEFAULT_EXPERIMENTS),
+        min_length=1,
+    )
+    oracle_instances: NonNegativeInt = 10
+    repeated_game_targets: list[RepeatedGameTarget] = Field(
+        default_factory=lambda: list(DEFAULT_REPEATED_GAME_TARGETS),
+        min_length=1,
+    )
+    sweeps: SensitivityConfig | None = None
     monte_carlo_draws: NonNegativeInt = 0
     discount_factor: OpenUnitIntervalFloat | None = None
     fixed_profile: dict[NonEmptyId, SharingLevel] | None = None
@@ -207,6 +254,24 @@ class ExperimentConfig(StrictModel):
         if len(set(mechanisms)) != len(mechanisms):
             raise ValueError("Mechanisms must not contain duplicates.")
         return mechanisms
+
+    @field_validator("experiments")
+    @classmethod
+    def _validate_unique_experiments(
+        cls, experiments: list[ExperimentCode]
+    ) -> list[ExperimentCode]:
+        if len(set(experiments)) != len(experiments):
+            raise ValueError("Experiments must not contain duplicates.")
+        return experiments
+
+    @field_validator("repeated_game_targets")
+    @classmethod
+    def _validate_unique_rg_targets(
+        cls, targets: list[RepeatedGameTarget]
+    ) -> list[RepeatedGameTarget]:
+        if len(set(targets)) != len(targets):
+            raise ValueError("Repeated-game targets must not contain duplicates.")
+        return targets
 
 
 class ProjectConfig(StrictModel):

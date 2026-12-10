@@ -272,3 +272,35 @@ def test_yaml_loader_rejects_non_mapping_root() -> None:
     """YAML documents whose root is not a mapping must fail cleanly."""
     with pytest.raises(ValueError, match="must be a mapping"):
         load_config_from_yaml(yaml.safe_dump(["not", "a", "mapping"]))
+
+
+def test_optional_experiments_and_sensitivity_config_validation() -> None:
+    """Optional Stage C experiment selection and E7 sweep grids validate cleanly."""
+    payload = _minimal_valid_payload()
+    payload["experiment"]["experiments"] = ["E1", "E3", "E7"]
+    payload["experiment"]["oracle_instances"] = 4
+    payload["experiment"]["repeated_game_targets"] = ["full_sharing"]
+    payload["experiment"]["sweeps"] = {
+        "reserve_scale": [0.0, 1.0, 2.0],
+        "theta": [0.0, 0.5, 1.0],
+        "grid_2d": {
+            "param1": "reserve_scale",
+            "values1": [0.5, 1.0],
+            "param2": "theta",
+            "values2": [0.25, 0.75],
+        },
+    }
+    cfg = ProjectConfig.model_validate(payload)
+    assert cfg.experiment.experiments == ["E1", "E3", "E7"]
+    assert cfg.experiment.sweeps is not None
+    assert cfg.experiment.sweeps.grid_2d is not None
+
+    bad_grid = copy.deepcopy(payload)
+    bad_grid["experiment"]["sweeps"]["grid_2d"]["param2"] = "reserve_scale"
+    with pytest.raises(ValidationError, match="must be distinct"):
+        ProjectConfig.model_validate(bad_grid)
+
+    bad_theta_grid = copy.deepcopy(payload)
+    bad_theta_grid["experiment"]["sweeps"]["grid_2d"]["values2"] = [0.5, 1.5]
+    with pytest.raises(ValidationError, match="theta must lie in"):
+        ProjectConfig.model_validate(bad_theta_grid)
