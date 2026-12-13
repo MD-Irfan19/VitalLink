@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import itertools
-import json
 from pathlib import Path
 from typing import Any
 
@@ -16,9 +15,8 @@ import app.routers.repeated as repeated_router
 from app.main import app, create_app
 from app.routers.experiments import get_results_dir
 from app.schemas import ErrorResponse, ExperimentDetailResponse, ExperimentListResponse
+from tests.published_fixtures import write_sample_published_run
 from vitallink_core import __version__ as CORE_VERSION
-
-_REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _make_hospitals(n: int) -> list[dict[str, object]]:
@@ -286,23 +284,8 @@ def test_repeated_enforces_limits_across_both_modes_before_worker(
 
 
 def test_offline_published_experiments_exempt_from_live_limits(tmp_path: Path) -> None:
-    pub_src = (
-        _REPO_ROOT / "experiments" / "results" / "2026-12-10T11-57-37Z_baseline_n3_sample_fb6d6e47"
-    )
-    manifest_raw = json.loads((pub_src / "manifest.json").read_text("utf-8"))
-    published_raw = json.loads((pub_src / "published.json").read_text("utf-8"))
-
     run_id = "offline_n5_s12_run"
-    run_dir = tmp_path / run_id
-    run_dir.mkdir()
-    (run_dir / "manifest.json").write_text(
-        json.dumps({**manifest_raw, "run_id": run_id, "n_hospitals": 5, "n_scenarios": 12}),
-        encoding="utf-8",
-    )
-    (run_dir / "published.json").write_text(
-        json.dumps({**published_raw, "run_id": run_id, "n_hospitals": 5, "n_scenarios": 12}),
-        encoding="utf-8",
-    )
+    write_sample_published_run(tmp_path, run_id, n_hospitals=5, n_scenarios=12)
 
     test_app = create_app()
     test_app.dependency_overrides[get_results_dir] = lambda: tmp_path

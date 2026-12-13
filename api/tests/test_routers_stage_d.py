@@ -5,6 +5,7 @@ from __future__ import annotations
 import itertools
 import json
 import os
+import sys
 from decimal import Decimal
 from pathlib import Path
 
@@ -503,39 +504,20 @@ def test_post_repeated_supplied_and_game_modes_match_core() -> None:
 
 
 def test_experiments_endpoints_enforce_published_only_and_safe_run_ids(tmp_path: Path) -> None:
-    pub_src = (
-        _REPO_ROOT / "experiments" / "results" / "2026-12-10T11-57-37Z_baseline_n3_sample_fb6d6e47"
-    )
-    manifest_raw = json.loads((pub_src / "manifest.json").read_text("utf-8"))
-    published_raw = json.loads((pub_src / "published.json").read_text("utf-8"))
+    from tests.published_fixtures import write_sample_published_run
 
     # Valid published run in temp results directory.
     valid_id = "run_published_01"
-    valid_dir = tmp_path / valid_id
-    valid_dir.mkdir()
-    m1 = {**manifest_raw, "run_id": valid_id}
-    p1 = {**published_raw, "run_id": valid_id}
-    (valid_dir / "manifest.json").write_text(json.dumps(m1), encoding="utf-8")
-    (valid_dir / "published.json").write_text(json.dumps(p1), encoding="utf-8")
-    RunManifest.model_validate(m1)
-    PublishedBundle.model_validate(p1)
+    valid_dir = write_sample_published_run(tmp_path, valid_id)
+    RunManifest.model_validate_json((valid_dir / "manifest.json").read_text(encoding="utf-8"))
+    PublishedBundle.model_validate_json((valid_dir / "published.json").read_text(encoding="utf-8"))
 
     # Valid unpublished run (manifest.json only, no published.json).
     unpub_id = "run_unpublished_02"
-    unpub_dir = tmp_path / unpub_id
-    unpub_dir.mkdir()
-    (unpub_dir / "manifest.json").write_text(
-        json.dumps({**manifest_raw, "run_id": unpub_id}),
-        encoding="utf-8",
-    )
+    write_sample_published_run(tmp_path, unpub_id, include_published=False)
 
     # Corrupt published bundle directory must be ignored by listing.
-    corrupt_dir = tmp_path / "run_corrupt_03"
-    corrupt_dir.mkdir()
-    (corrupt_dir / "manifest.json").write_text(
-        json.dumps({**manifest_raw, "run_id": "run_corrupt_03"}),
-        encoding="utf-8",
-    )
+    corrupt_dir = write_sample_published_run(tmp_path, "run_corrupt_03", include_published=False)
     (corrupt_dir / "published.json").write_text("{not json", encoding="utf-8")
 
     test_app = create_app()
@@ -903,36 +885,22 @@ def test_experiments_malformed_json_returns_422_and_mocked_symlink_rejection(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    pub_src = (
-        _REPO_ROOT / "experiments" / "results" / "2026-12-10T11-57-37Z_baseline_n3_sample_fb6d6e47"
+    from tests.published_fixtures import (
+        write_sample_published_bundle,
+        write_sample_published_run,
     )
-    manifest_raw = json.loads((pub_src / "manifest.json").read_text("utf-8"))
-    published_raw = json.loads((pub_src / "published.json").read_text("utf-8"))
 
     # Valid run
-    valid_dir = tmp_path / "run_valid"
-    valid_dir.mkdir()
-    (valid_dir / "manifest.json").write_text(
-        json.dumps({**manifest_raw, "run_id": "run_valid"}), encoding="utf-8"
-    )
-    (valid_dir / "published.json").write_text(
-        json.dumps({**published_raw, "run_id": "run_valid"}), encoding="utf-8"
-    )
+    write_sample_published_run(tmp_path, "run_valid")
 
     # Malformed manifest.json
     bad_man_dir = tmp_path / "run_bad_manifest"
     bad_man_dir.mkdir()
     (bad_man_dir / "manifest.json").write_text("{corrupt", encoding="utf-8")
-    (bad_man_dir / "published.json").write_text(
-        json.dumps({**published_raw, "run_id": "run_bad_manifest"}), encoding="utf-8"
-    )
+    write_sample_published_bundle(bad_man_dir, "run_bad_manifest")
 
     # Malformed published.json
-    bad_pub_dir = tmp_path / "run_bad_published"
-    bad_pub_dir.mkdir()
-    (bad_pub_dir / "manifest.json").write_text(
-        json.dumps({**manifest_raw, "run_id": "run_bad_published"}), encoding="utf-8"
-    )
+    bad_pub_dir = write_sample_published_run(tmp_path, "run_bad_published", include_published=False)
     (bad_pub_dir / "published.json").write_text("{corrupt", encoding="utf-8")
 
     test_app = create_app()
@@ -951,23 +919,8 @@ def test_experiments_malformed_json_returns_422_and_mocked_symlink_rejection(
     assert [r.run_id for r in listed.runs] == ["run_valid"]
 
     # Deterministic symlink rejection coverage across OS privilege boundaries.
-    symlink_dir = tmp_path / "run_symlink_dir"
-    symlink_dir.mkdir()
-    (symlink_dir / "manifest.json").write_text(
-        json.dumps({**manifest_raw, "run_id": "run_symlink_dir"}), encoding="utf-8"
-    )
-    (symlink_dir / "published.json").write_text(
-        json.dumps({**published_raw, "run_id": "run_symlink_dir"}), encoding="utf-8"
-    )
-
-    symlink_file_dir = tmp_path / "run_symlink_file"
-    symlink_file_dir.mkdir()
-    (symlink_file_dir / "manifest.json").write_text(
-        json.dumps({**manifest_raw, "run_id": "run_symlink_file"}), encoding="utf-8"
-    )
-    (symlink_file_dir / "published.json").write_text(
-        json.dumps({**published_raw, "run_id": "run_symlink_file"}), encoding="utf-8"
-    )
+    write_sample_published_run(tmp_path, "run_symlink_dir")
+    write_sample_published_run(tmp_path, "run_symlink_file")
 
     orig_is_symlink = Path.is_symlink
 
@@ -990,11 +943,12 @@ def test_experiments_malformed_json_returns_422_and_mocked_symlink_rejection(
 
 
 def test_experiments_real_os_symlinks_rejected(tmp_path: Path) -> None:
-    pub_src = (
-        _REPO_ROOT / "experiments" / "results" / "2026-12-10T11-57-37Z_baseline_n3_sample_fb6d6e47"
+    from tests.published_fixtures import (
+        build_sample_manifest,
+        build_sample_published_bundle,
+        write_sample_manifest,
+        write_sample_published_bundle,
     )
-    manifest_raw = json.loads((pub_src / "manifest.json").read_text("utf-8"))
-    published_raw = json.loads((pub_src / "published.json").read_text("utf-8"))
 
     results_root = tmp_path / "results"
     outside_root = tmp_path / "outside"
@@ -1003,43 +957,40 @@ def test_experiments_real_os_symlinks_rejected(tmp_path: Path) -> None:
 
     # External run directory & external JSON files.
     ext_run = outside_root / "ext_run"
-    ext_run.mkdir()
-    (ext_run / "manifest.json").write_text(
-        json.dumps({**manifest_raw, "run_id": "sym_dir_run"}), encoding="utf-8"
-    )
-    (ext_run / "published.json").write_text(
-        json.dumps({**published_raw, "run_id": "sym_dir_run"}), encoding="utf-8"
-    )
+    write_sample_manifest(ext_run, "sym_dir_run")
+    write_sample_published_bundle(ext_run, "sym_dir_run")
 
     ext_manifest = outside_root / "ext_manifest.json"
     ext_manifest.write_text(
-        json.dumps({**manifest_raw, "run_id": "sym_manifest_run"}), encoding="utf-8"
+        json.dumps(build_sample_manifest("sym_manifest_run").model_dump(mode="json"), indent=2),
+        encoding="utf-8",
     )
     ext_published = outside_root / "ext_published.json"
     ext_published.write_text(
-        json.dumps({**published_raw, "run_id": "sym_published_run"}), encoding="utf-8"
+        json.dumps(
+            build_sample_published_bundle("sym_published_run").model_dump(mode="json"), indent=2
+        ),
+        encoding="utf-8",
     )
 
     # 1. Symlinked run directory escaping results_root.
     try:
         os.symlink(ext_run, results_root / "sym_dir_run", target_is_directory=True)
     except OSError as exc:
-        pytest.skip(f"OS environment does not permit creating symlinks: {exc}")
+        if sys.platform == "win32" and getattr(exc, "winerror", None) == 1314:
+            pytest.skip(f"Windows symlink privilege unavailable: {exc}")
+        raise
 
     # 2. Regular run directory with symlinked manifest.json escaping run_dir.
     man_run = results_root / "sym_manifest_run"
     man_run.mkdir()
     os.symlink(ext_manifest, man_run / "manifest.json")
-    (man_run / "published.json").write_text(
-        json.dumps({**published_raw, "run_id": "sym_manifest_run"}), encoding="utf-8"
-    )
+    write_sample_published_bundle(man_run, "sym_manifest_run")
 
     # 3. Regular run directory with symlinked published.json escaping run_dir.
     pub_run = results_root / "sym_published_run"
     pub_run.mkdir()
-    (pub_run / "manifest.json").write_text(
-        json.dumps({**manifest_raw, "run_id": "sym_published_run"}), encoding="utf-8"
-    )
+    write_sample_manifest(pub_run, "sym_published_run")
     os.symlink(ext_published, pub_run / "published.json")
 
     test_app = create_app()

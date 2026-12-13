@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import math
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -16,6 +19,52 @@ from app.limits import LiveExecutionCoordinator, load_execution_settings
 from app.routers import clear, compat, experiments, game, repeated, scenarios
 from app.schemas import ErrorResponse, HealthResponse
 from app.workers import get_core_version as get_core_version
+
+DEFAULT_CORS_ORIGIN = "http://localhost:5173"
+_CORS_ORIGINS_ENV_VAR = "VITALLINK_CORS_ORIGINS"
+
+
+def load_cors_origins() -> tuple[str, ...]:
+    """Load and validate explicit CORS origins from env (defaulting to Vite dev origin)."""
+    raw = os.environ.get(_CORS_ORIGINS_ENV_VAR)
+    if raw is None or raw == "":
+        return (DEFAULT_CORS_ORIGIN,)
+
+    validated: list[str] = []
+    seen: set[str] = set()
+    for part in raw.split(","):
+        origin = part.strip()
+        if not origin:
+            raise ValueError(
+                f"{_CORS_ORIGINS_ENV_VAR} contains an empty origin entry; "
+                "supply comma-separated http(s)://host[:port] origins or unset the variable."
+            )
+        if "*" in origin:
+            raise ValueError(f"Wildcard CORS origin {origin!r} is forbidden.")
+        if "?" in origin or "#" in origin or "@" in origin:
+            raise ValueError(
+                f"Invalid CORS origin {origin!r}: credentials, query strings, "
+                "and fragments are not allowed."
+            )
+        parsed = urlsplit(origin)
+        scheme = parsed.scheme.lower()
+        if scheme not in {"http", "https"} or not parsed.netloc or parsed.hostname is None:
+            raise ValueError(
+                f"Invalid CORS origin {origin!r}: expected http:// or https:// with host."
+            )
+        if parsed.username is not None or parsed.password is not None:
+            raise ValueError(f"Invalid CORS origin {origin!r}: credentials are forbidden.")
+        if parsed.path != "" or parsed.query != "" or parsed.fragment != "":
+            raise ValueError(
+                f"Invalid CORS origin {origin!r}: paths, queries, and fragments are forbidden."
+            )
+        _ = parsed.port
+        normalized = f"{scheme}://{parsed.netloc.lower()}"
+        if normalized not in seen:
+            seen.add(normalized)
+            validated.append(normalized)
+
+    return tuple(validated)
 
 
 def _http_exception_handler(_request: Request, exc: Exception) -> JSONResponse:
@@ -100,6 +149,13 @@ def create_app() -> FastAPI:
         },
     )
     application.state.execution_coordinator = LiveExecutionCoordinator(load_execution_settings())
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(load_cors_origins()),
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type", "Accept"],
+    )
 
     application.add_exception_handler(StarletteHTTPException, _http_exception_handler)
     application.add_exception_handler(RequestValidationError, _validation_exception_handler)

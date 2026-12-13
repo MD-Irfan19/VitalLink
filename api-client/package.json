@@ -1,0 +1,18 @@
+{
+  "name": "vitallink-api-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Generated OpenAPI specification and TypeScript contract definitions for VitalLink API.",
+  "scripts": {
+    "generate:openapi": "node scripts/run-export-openapi.mjs",
+    "generate:types": "node scripts/verify-types.mjs --write",
+    "check:openapi": "node scripts/run-export-openapi.mjs --check",
+    "check:types": "node scripts/verify-types.mjs --check",
+    "typecheck": "tsc --noEmit",
+    "check": "node scripts/check-all.mjs"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.4.4",
+    "typescript": "^5.7.2"
+  }
+}

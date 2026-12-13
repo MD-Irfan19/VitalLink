@@ -5,7 +5,6 @@ from __future__ import annotations
 import itertools
 import json
 from decimal import Decimal
-from pathlib import Path
 
 import pytest
 from fastapi import APIRouter, HTTPException
@@ -745,9 +744,15 @@ def test_remaining_response_and_generation_contracts() -> None:
             seed=-1,
         )
 
-    pub_dir = Path("experiments/results/2026-12-10T11-57-37Z_baseline_n3_sample_fb6d6e47")
-    manifest = RunManifest.model_validate_json((pub_dir / "manifest.json").read_text("utf-8"))
-    published = PublishedBundle.model_validate_json((pub_dir / "published.json").read_text("utf-8"))
+    from tests.published_fixtures import build_sample_manifest, build_sample_published_bundle
+
+    sample_run_id = "2026-12-10T11-57-37Z_sample_published_fixture"
+    manifest = RunManifest.model_validate_json(
+        build_sample_manifest(sample_run_id).model_dump_json()
+    )
+    published = PublishedBundle.model_validate_json(
+        build_sample_published_bundle(sample_run_id).model_dump_json()
+    )
     exp_list = ExperimentListResponse(
         core_version=published.core_version,
         runs=[

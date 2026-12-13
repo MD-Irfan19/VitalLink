@@ -1,0 +1,3643 @@
+{
+  "components": {
+    "schemas": {
+      "AlternativePayoffRecord": {
+        "additionalProperties": false,
+        "description": "Unilateral deviation payoff at a specific alternative strategy level.",
+        "properties": {
+          "payoff": {
+            "title": "Payoff",
+            "type": "number"
+          },
+          "strategy": {
+            "title": "Strategy",
+            "type": "number"
+          }
+        },
+        "required": [
+          "strategy",
+          "payoff"
+        ],
+        "title": "AlternativePayoffRecord",
+        "type": "object"
+      },
+      "ArtifactFileMetadata": {
+        "additionalProperties": false,
+        "description": "Metadata and cryptographic hash for one generated artifact file.",
+        "properties": {
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "row_count": {
+            "minimum": 0.0,
+            "title": "Row Count",
+            "type": "integer"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "filename",
+          "sha256",
+          "row_count"
+        ],
+        "title": "ArtifactFileMetadata",
+        "type": "object"
+      },
+      "ClearRequest": {
+        "additionalProperties": false,
+        "description": "Request contract for ``POST /api/clear`` (single scenario & fixed profile).\n\nSingle-scenario clearing uses system ``weights`` (lambda_s, lambda_t, lambda_p,\nkappa, theta); per-hospital utility overrides on ``HospitalConfig.weights`` are\nonly supported on strategic multi-scenario endpoints and are rejected if set.",
+        "properties": {
+          "hospitals": {
+            "items": {
+              "$ref": "#/components/schemas/HospitalConfig"
+            },
+            "minItems": 1,
+            "title": "Hospitals",
+            "type": "array"
+          },
+          "mechanism": {
+            "default": "M1",
+            "enum": [
+              "M0",
+              "M1",
+              "M2",
+              "M3-pool"
+            ],
+            "title": "Mechanism",
+            "type": "string"
+          },
+          "profile": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "minLength": 1
+            },
+            "title": "Profile",
+            "type": "object"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/DemandScenarioConfig"
+          },
+          "transport_costs": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "ge": 0.0,
+                "type": "number"
+              },
+              "propertyNames": {
+                "minLength": 1
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "minLength": 1
+            },
+            "title": "Transport Costs",
+            "type": "object"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/WeightsConfig"
+          }
+        },
+        "required": [
+          "hospitals",
+          "weights",
+          "scenario",
+          "profile"
+        ],
+        "title": "ClearRequest",
+        "type": "object"
+      },
+      "ClearResponse": {
+        "additionalProperties": false,
+        "description": "Decoded allocation, transfers, caps, costs, and attributions for ``POST /api/clear``.",
+        "properties": {
+          "core_version": {
+            "title": "Core Version",
+            "type": "string"
+          },
+          "cost_scale": {
+            "minimum": 1.0,
+            "title": "Cost Scale",
+            "type": "integer"
+          },
+          "export_caps": {
+            "items": {
+              "$ref": "#/components/schemas/HospitalGroupQty"
+            },
+            "title": "Export Caps",
+            "type": "array"
+          },
+          "hospital_attributions": {
+            "items": {
+              "$ref": "#/components/schemas/HospitalClearAttributionRecord"
+            },
+            "title": "Hospital Attributions",
+            "type": "array"
+          },
+          "inflow_caps": {
+            "items": {
+              "$ref": "#/components/schemas/HospitalGroupQty"
+            },
+            "title": "Inflow Caps",
+            "type": "array"
+          },
+          "lambda_s_used": {
+            "ge": 0,
+            "title": "Lambda S Used",
+            "type": "integer"
+          },
+          "leftover": {
+            "items": {
+              "$ref": "#/components/schemas/HospitalGroupQty"
+            },
+            "title": "Leftover",
+            "type": "array"
+          },
+          "local_first": {
+            "items": {
+              "$ref": "#/components/schemas/HospitalGroupQty"
+            },
+            "title": "Local First",
+            "type": "array"
+          },
+          "local_subs": {
+            "items": {
+              "$ref": "#/components/schemas/LocalSubRecord"
+            },
+            "title": "Local Subs",
+            "type": "array"
+          },
+          "mechanism": {
+            "enum": [
+              "M0",
+              "M1",
+              "M2",
+              "M3-pool"
+            ],
+            "title": "Mechanism",
+            "type": "string"
+          },
+          "objective": {
+            "ge": 0,
+            "title": "Objective",
+            "type": "integer"
+          },
+          "profile": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "minLength": 1
+            },
+            "title": "Profile",
+            "type": "object"
+          },
+          "scenario_id": {
+            "minLength": 1,
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "substitution_cost": {
+            "ge": 0,
+            "title": "Substitution Cost",
+            "type": "integer"
+          },
+          "total_unmet": {
+            "ge": 0,
+            "title": "Total Unmet",
+            "type": "integer"
+          },
+          "transfers": {
+            "items": {
+              "$ref": "#/components/schemas/TransferRecord"
+            },
+            "title": "Transfers",
+            "type": "array"
+          },
+          "transport_cost": {
+            "ge": 0,
+            "title": "Transport Cost",
+            "type": "integer"
+          },
+          "unmet": {
+            "items": {
+              "$ref": "#/components/schemas/HospitalGroupQty"
+            },
+            "title": "Unmet",
+            "type": "array"
+          },
+          "weight_scale": {
+            "minimum": 1.0,
+            "title": "Weight Scale",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "core_version",
+          "mechanism",
+          "scenario_id",
+          "profile",
+          "local_first",
+          "local_subs",
+          "transfers",
+          "unmet",
+          "leftover",
+          "export_caps",
+          "inflow_caps",
+          "total_unmet",
+          "transport_cost",
+          "substitution_cost",
+          "objective",
+          "lambda_s_used",
+          "cost_scale",
+          "weight_scale",
+          "hospital_attributions"
+        ],
+        "title": "ClearResponse",
+        "type": "object"
+      },
+      "CompatDerivationRecord": {
+        "additionalProperties": false,
+        "description": "Structured antigen-set derivation and substitution penalty for a pair.",
+        "properties": {
+          "compatible": {
+            "title": "Compatible",
+            "type": "boolean"
+          },
+          "donor": {
+            "enum": [
+              "O-",
+              "O+",
+              "A-",
+              "A+",
+              "B-",
+              "B+",
+              "AB-",
+              "AB+"
+            ],
+            "title": "Donor",
+            "type": "string"
+          },
+          "donor_antigens": {
+            "items": {
+              "enum": [
+                "A",
+                "B",
+                "RhD"
+              ],
+              "type": "string"
+            },
+            "title": "Donor Antigens",
+            "type": "array"
+          },
+          "missing_antigens": {
+            "items": {
+              "enum": [
+                "A",
+                "B",
+                "RhD"
+              ],
+              "type": "string"
+            },
+            "title": "Missing Antigens",
+            "type": "array"
+          },
+          "penalty_kappa_1": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Penalty Kappa 1"
+          },
+          "recipient": {
+            "enum": [
+              "O-",
+              "O+",
+              "A-",
+              "A+",
+              "B-",
+              "B+",
+              "AB-",
+              "AB+"
+            ],
+            "title": "Recipient",
+            "type": "string"
+          },
+          "recipient_antigens": {
+            "items": {
+              "enum": [
+                "A",
+                "B",
+                "RhD"
+              ],
+              "type": "string"
+            },
+            "title": "Recipient Antigens",
+            "type": "array"
+          }
+        },
+        "required": [
+          "donor",
+          "recipient",
+          "donor_antigens",
+          "recipient_antigens",
+          "missing_antigens",
+          "compatible",
+          "penalty_kappa_1"
+        ],
+        "title": "CompatDerivationRecord",
+        "type": "object"
+      },
+      "CompatResponse": {
+        "additionalProperties": false,
+        "description": "Complete ABO/Rh compatibility matrix, antigen sets, traces, and T1-T7.",
+        "properties": {
+          "antigens": {
+            "additionalProperties": {
+              "items": {
+                "enum": [
+                  "A",
+                  "B",
+                  "RhD"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "propertyNames": {
+              "enum": [
+                "O-",
+                "O+",
+                "A-",
+                "A+",
+                "B-",
+                "B+",
+                "AB-",
+                "AB+"
+              ]
+            },
+            "title": "Antigens",
+            "type": "object"
+          },
+          "core_version": {
+            "title": "Core Version",
+            "type": "string"
+          },
+          "derivations": {
+            "items": {
+              "$ref": "#/components/schemas/CompatDerivationRecord"
+            },
+            "title": "Derivations",
+            "type": "array"
+          },
+          "matrix": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "boolean"
+              },
+              "propertyNames": {
+                "enum": [
+                  "O-",
+                  "O+",
+                  "A-",
+                  "A+",
+                  "B-",
+                  "B+",
+                  "AB-",
+                  "AB+"
+                ]
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "enum": [
+                "O-",
+                "O+",
+                "A-",
+                "A+",
+                "B-",
+                "B+",
+                "AB-",
+                "AB+"
+              ]
+            },
+            "title": "Matrix",
+            "type": "object"
+          },
+          "theorems": {
+            "items": {
+              "$ref": "#/components/schemas/CompatTheoremRecord"
+            },
+            "title": "Theorems",
+            "type": "array"
+          },
+          "true_pair_count": {
+            "ge": 0,
+            "title": "True Pair Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "core_version",
+          "antigens",
+          "matrix",
+          "derivations",
+          "true_pair_count",
+          "theorems"
+        ],
+        "title": "CompatResponse",
+        "type": "object"
+      },
+      "CompatTheoremRecord": {
+        "additionalProperties": false,
+        "description": "Formal verification result for one Model 1 compatibility theorem (T1-T7).",
+        "properties": {
+          "id": {
+            "enum": [
+              "T1",
+              "T2",
+              "T3",
+              "T4",
+              "T5",
+              "T6",
+              "T7"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "statement": {
+            "title": "Statement",
+            "type": "string"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "verified",
+          "statement"
+        ],
+        "title": "CompatTheoremRecord",
+        "type": "object"
+      },
+      "DemandScenarioConfig": {
+        "additionalProperties": false,
+        "description": "A single demand realization omega with probability P(omega).",
+        "properties": {
+          "demand": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "ge": 0,
+                "type": "integer"
+              },
+              "propertyNames": {
+                "enum": [
+                  "O-",
+                  "O+",
+                  "A-",
+                  "A+",
+                  "B-",
+                  "B+",
+                  "AB-",
+                  "AB+"
+                ]
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "minLength": 1
+            },
+            "title": "Demand",
+            "type": "object"
+          },
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "probability": {
+            "ge": 0.0,
+            "le": 1.0,
+            "title": "Probability",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "probability"
+        ],
+        "title": "DemandScenarioConfig",
+        "type": "object"
+      },
+      "DemoPreset": {
+        "additionalProperties": false,
+        "description": "Deterministic Lab scenario preset pre-populated as a valid ClearRequest.",
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/ClearRequest"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "request"
+        ],
+        "title": "DemoPreset",
+        "type": "object"
+      },
+      "DominanceAlternativeStatusRecord": {
+        "additionalProperties": false,
+        "description": "Strict-advantage status of ``candidate`` over one alternative strategy level.",
+        "properties": {
+          "alternative_strategy": {
+            "title": "Alternative Strategy",
+            "type": "number"
+          },
+          "strictly_better_somewhere": {
+            "title": "Strictly Better Somewhere",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "alternative_strategy",
+          "strictly_better_somewhere"
+        ],
+        "title": "DominanceAlternativeStatusRecord",
+        "type": "object"
+      },
+      "DominanceCounterexampleRecord": {
+        "additionalProperties": false,
+        "description": "First counterexample profile where an alternative beats ``candidate``.",
+        "properties": {
+          "alternative_strategy": {
+            "title": "Alternative Strategy",
+            "type": "number"
+          },
+          "counterexample_profile": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Counterexample Profile",
+            "type": "array"
+          },
+          "deviation_gain": {
+            "title": "Deviation Gain",
+            "type": "number"
+          }
+        },
+        "required": [
+          "alternative_strategy",
+          "counterexample_profile",
+          "deviation_gain"
+        ],
+        "title": "DominanceCounterexampleRecord",
+        "type": "object"
+      },
+      "EfficiencyGapRecord": {
+        "additionalProperties": false,
+        "description": "PoA, PoS, absolute gaps, and epsilon-fallback metrics.",
+        "properties": {
+          "best_equilibrium_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Equilibrium Cost"
+          },
+          "best_equilibrium_profile": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Equilibrium Profile"
+          },
+          "epsilon_fallback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RegretRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fallback_gap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Gap"
+          },
+          "fallback_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Ratio"
+          },
+          "fallback_social_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Social Cost"
+          },
+          "has_pure_equilibrium": {
+            "title": "Has Pure Equilibrium",
+            "type": "boolean"
+          },
+          "metric_kind": {
+            "enum": [
+              "ratio",
+              "absolute_gap",
+              "epsilon_fallback_ratio",
+              "epsilon_fallback_absolute_gap"
+            ],
+            "title": "Metric Kind",
+            "type": "string"
+          },
+          "poa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poa"
+          },
+          "poa_gap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poa Gap"
+          },
+          "pos": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pos"
+          },
+          "pos_gap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pos Gap"
+          },
+          "social_optimum_cost": {
+            "title": "Social Optimum Cost",
+            "type": "number"
+          },
+          "social_optimum_profile": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Social Optimum Profile",
+            "type": "array"
+          },
+          "worst_equilibrium_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worst Equilibrium Cost"
+          },
+          "worst_equilibrium_profile": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worst Equilibrium Profile"
+          }
+        },
+        "required": [
+          "has_pure_equilibrium",
+          "metric_kind",
+          "social_optimum_profile",
+          "social_optimum_cost"
+        ],
+        "title": "EfficiencyGapRecord",
+        "type": "object"
+      },
+      "EquilibriumRecord": {
+        "additionalProperties": false,
+        "description": "Pure Nash equilibrium summary with strict flag and unilateral deviations.",
+        "properties": {
+          "deviations": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerDeviationsRecord"
+            },
+            "title": "Deviations",
+            "type": "array"
+          },
+          "expected_social_cost": {
+            "title": "Expected Social Cost",
+            "type": "number"
+          },
+          "payoffs": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "minLength": 1
+            },
+            "title": "Payoffs",
+            "type": "object"
+          },
+          "profile": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Profile",
+            "type": "array"
+          },
+          "profile_key": {
+            "title": "Profile Key",
+            "type": "string"
+          },
+          "strict": {
+            "title": "Strict",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "profile",
+          "profile_key",
+          "payoffs",
+          "strict",
+          "expected_social_cost",
+          "deviations"
+        ],
+        "title": "EquilibriumRecord",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "description": "Structured HTTP error envelope preserving ``core_version``.",
+        "properties": {
+          "core_version": {
+            "title": "Core Version",
+            "type": "string"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ValidationErrorDetail"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "required": [
+          "core_version",
+          "detail"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "ExperimentDetailResponse": {
+        "additionalProperties": false,
+        "description": "Published experiment manifest and bundle for ``GET /api/experiments/{run_id}``.",
+        "properties": {
+          "core_version": {
+            "title": "Core Version",
+            "type": "string"
+          },
+          "manifest": {
+            "$ref": "#/components/schemas/RunManifest"
+          },
+          "published": {
+            "$ref": "#/components/schemas/PublishedBundle"
+          }
+        },
+        "required": [
+          "core_version",
+          "manifest",
+          "published"
+        ],
+        "title": "ExperimentDetailResponse",
+        "type": "object"
+      },
+      "ExperimentListResponse": {
+        "additionalProperties": false,
+        "description": "List of published experiment runs for ``GET /api/experiments``.",
+        "properties": {
+          "core_version": {
+            "title": "Core Version",
+            "type": "string"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/ExperimentSummaryRecord"
+            },
+            "title": "Runs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "core_version",
+          "runs"
+        ],
+        "title": "ExperimentListResponse",
+        "type": "object"
+      },
+      "ExperimentSummaryRecord": {
+        "additionalProperties": false,
+        "description": "Compact summary entry for a published experiment run.",
+        "properties": {
+          "completed_at": {
+            "title": "Completed At",
+            "type": "string"
+          },
+          "config_hash": {
+            "title": "Config Hash",
+            "type": "string"
+          },
+          "core_version": {
+            "title": "Core Version",
+            "type": "string"
+          },
+          "execution_mode": {
+            "title": "Execution Mode",
+            "type": "string"
+          },
+          "experiments": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Experiments",
+            "type": "array"
+          },
+          "master_seed": {
+            "ge": 0,
+            "title": "Master Seed",
+            "type": "integer"
+          },
+          "mechanisms": {
+            "items": {
+              "enum": [
+                "M0",
+                "M1",
+                "M2",
+                "M3-pool",
+                "M3-opt"
+              ],
+              "type": "string"
+            },
+            "title": "Mechanisms",
+            "type": "array"
+          },
+          "monte_carlo_draws": {
+            "ge": 0,
+            "title": "Monte Carlo Draws",
+            "type": "integer"
+          },
+          "n_hospitals": {
+            "minimum": 1.0,
+            "title": "N Hospitals",
+            "type": "integer"
+          },
+          "n_scenarios": {
+            "minimum": 1.0,
+            "title": "N Scenarios",
+            "type": "integer"
+          },
+          "run_id": {
+            "minLength": 1,
+            "title": "Run Id",
+            "type": "string"
+          },
+          "runtime_seconds": {
+            "title": "Runtime Seconds",
+            "type": "number"
+          },
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "schema_version",
+          "experiments",
+          "mechanisms",
+          "config_hash",
+          "master_seed",
+          "monte_carlo_draws",
+          "n_hospitals",
+          "n_scenarios",
+          "execution_mode",
+          "completed_at",
+          "runtime_seconds",
+          "core_version"
+        ],
+        "title": "ExperimentSummaryRecord",
+        "type": "object"
+      },
+      "GameSolveRequest": {
+        "additionalProperties": false,
+        "description": "Request contract for ``POST /api/game/solve`` over a small scenario set.\n\nSupports optional per-hospital utility overrides on ``HospitalConfig.weights``\nfor expected-utility payoff tables and equilibria (forwarded to\n``evaluate_strategic_game(..., hospital_weights=...)``), while system social cost,\nM3 benchmarks, PoA, and PoS always use common system ``weights``.",
+        "properties": {
+          "hospitals": {
+            "items": {
+              "$ref": "#/components/schemas/HospitalConfig"
+            },
+            "minItems": 1,
+            "title": "Hospitals",
+            "type": "array"
+          },
+          "mechanism": {
+            "default": "M1",
+            "enum": [
+              "M1",
+              "M2"
+            ],
+            "title": "Mechanism",
+            "type": "string"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/DemandScenarioConfig"
+            },
+            "minItems": 1,
+            "title": "Scenarios",
+            "type": "array"
+          },
+          "sharing_levels": {
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "title": "Sharing Levels",
+            "type": "array"
+          },
+          "tol": {
+            "default": 0.0,
+            "ge": 0.0,
+            "title": "Tol",
+            "type": "number"
+          },
+          "transport_costs": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "ge": 0.0,
+                "type": "number"
+              },
+              "propertyNames": {
+                "minLength": 1
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "minLength": 1
+            },
+            "title": "Transport Costs",
+            "type": "object"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/WeightsConfig"
+          }
+        },
+        "required": [
+          "hospitals",
+          "weights",
+          "scenarios"
+        ],
+        "title": "GameSolveRequest",
+        "type": "object"
+      },
+      "GameSolveResponse": {
+        "additionalProperties": false,
+        "description": "Strategic payoff table, equilibria, social costs, PoA/PoS, and M3 benchmarks.",
+        "properties": {
+          "cooperation_efficiency": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cooperation Efficiency"
+          },
+          "core_version": {
+            "title": "Core Version",
+            "type": "string"
+          },
+          "efficiency": {
+            "$ref": "#/components/schemas/EfficiencyGapRecord"
+          },
+          "epsilon_fallback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RegretRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "equilibria": {
+            "items": {
+              "$ref": "#/components/schemas/EquilibriumRecord"
+            },
+            "title": "Equilibria",
+            "type": "array"
+          },
+          "equilibrium_count": {
+            "ge": 0,
+            "title": "Equilibrium Count",
+            "type": "integer"
+          },
+          "headline_metrics": {
+            "$ref": "#/components/schemas/ProfileMetricsRecord"
+          },
+          "headline_profile": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Headline Profile",
+            "type": "array"
+          },
+          "m0_metrics": {
+            "$ref": "#/components/schemas/ProfileMetricsRecord"
+          },
+          "m3_opt_cost": {
+            "title": "M3 Opt Cost",
+            "type": "number"
+          },
+          "m3_opt_metrics": {
+            "$ref": "#/components/schemas/ProfileMetricsRecord"
+          },
+          "m3_opt_profile": {
+            "items": {
+              "type": "number"
+            },
+            "title": "M3 Opt Profile",
+            "type": "array"
+          },
+          "m3_pool_cost": {
+            "title": "M3 Pool Cost",
+            "type": "number"
+          },
+          "m3_pool_metrics": {
+            "$ref": "#/components/schemas/ProfileMetricsRecord"
+          },
+          "m3_pool_profile": {
+            "items": {
+              "type": "number"
+            },
+            "title": "M3 Pool Profile",
+            "type": "array"
+          },
+          "mechanism": {
+            "enum": [
+              "M1",
+              "M2"
+            ],
+            "title": "Mechanism",
+            "type": "string"
+          },
+          "payoff_table": {
+            "items": {
+              "$ref": "#/components/schemas/ProfilePayoffRecord"
+            },
+            "title": "Payoff Table",
+            "type": "array"
+          },
+          "players": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Players",
+            "type": "array"
+          },
+          "sharing_levels": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Sharing Levels",
+            "type": "array"
+          },
+          "strict_equilibrium_count": {
+            "ge": 0,
+            "title": "Strict Equilibrium Count",
+            "type": "integer"
+          },
+          "weak_dominance_zero": {
+            "items": {
+              "$ref": "#/components/schemas/WeakDominanceRecord"
+            },
+            "title": "Weak Dominance Zero",
+            "type": "array"
+          },
+          "weak_equilibrium_count": {
+            "ge": 0,
+            "title": "Weak Equilibrium Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "core_version",
+          "mechanism",
+          "players",
+          "sharing_levels",
+          "payoff_table",
+          "equilibrium_count",
+          "strict_equilibrium_count",
+          "weak_equilibrium_count",
+          "equilibria",
+          "weak_dominance_zero",
+          "efficiency",
+          "m3_pool_profile",
+          "m3_pool_cost",
+          "m3_opt_profile",
+          "m3_opt_cost",
+          "headline_profile",
+          "headline_metrics",
+          "m0_metrics",
+          "m3_pool_metrics",
+          "m3_opt_metrics"
+        ],
+        "title": "GameSolveResponse",
+        "type": "object"
+      },
+      "GeneratedScenarioRecord": {
+        "additionalProperties": false,
+        "description": "Single realized scenario generated deterministically from synthetic surge rates.",
+        "properties": {
+          "demand": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "ge": 0,
+                "type": "integer"
+              },
+              "propertyNames": {
+                "enum": [
+                  "O-",
+                  "O+",
+                  "A-",
+                  "A+",
+                  "B-",
+                  "B+",
+                  "AB-",
+                  "AB+"
+                ]
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "minLength": 1
+            },
+            "title": "Demand",
+            "type": "object"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "normal",
+              "single_hospital_surge",
+              "multi_hospital_surge",
+              "single_group_surge",
+              "custom"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "probability": {
+            "ge": 0.0,
+            "le": 1.0,
+            "title": "Probability",
+            "type": "number"
+          },
+          "surge_groups": {
+            "items": {
+              "enum": [
+                "O-",
+                "O+",
+                "A-",
+                "A+",
+                "B-",
+                "B+",
+                "AB-",
+                "AB+"
+              ],
+              "type": "string"
+            },
+            "title": "Surge Groups",
+            "type": "array"
+          },
+          "surge_hospitals": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Surge Hospitals",
+            "type": "array"
+          },
+          "surge_multiplier": {
+            "title": "Surge Multiplier",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "description",
+          "probability",
+          "demand",
+          "surge_hospitals",
+          "surge_groups",
+          "surge_multiplier"
+        ],
+        "title": "GeneratedScenarioRecord",
+        "type": "object"
+      },
+      "GrimTriggerThresholdRecord": {
+        "additionalProperties": false,
+        "description": "Grim Trigger threshold evaluation for one hospital and punishment equilibrium.",
+        "properties": {
+          "cooperation_is_best_response": {
+            "title": "Cooperation Is Best Response",
+            "type": "boolean"
+          },
+          "denominator": {
+            "title": "Denominator",
+            "type": "number"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "is_defined": {
+            "title": "Is Defined",
+            "type": "boolean"
+          },
+          "is_valid_threshold": {
+            "title": "Is Valid Threshold",
+            "type": "boolean"
+          },
+          "numerator": {
+            "title": "Numerator",
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "valid_threshold",
+              "cooperation_already_best_response",
+              "invalid_threshold",
+              "undefined_zero_denominator"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          },
+          "u_C": {
+            "title": "U C",
+            "type": "number"
+          },
+          "u_P": {
+            "title": "U P",
+            "type": "number"
+          },
+          "u_T": {
+            "title": "U T",
+            "type": "number"
+          }
+        },
+        "required": [
+          "u_T",
+          "u_C",
+          "u_P",
+          "numerator",
+          "denominator",
+          "status",
+          "is_defined",
+          "is_valid_threshold",
+          "cooperation_is_best_response",
+          "explanation"
+        ],
+        "title": "GrimTriggerThresholdRecord",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "additionalProperties": false,
+        "description": "Liveness and version check response contract for ``GET /health``.",
+        "properties": {
+          "core_version": {
+            "title": "Core Version",
+            "type": "string"
+          },
+          "status": {
+            "const": "ok",
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "core_version"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "HospitalClearAttributionRecord": {
+        "additionalProperties": false,
+        "description": "Per-hospital cost attribution summary for a single cleared scenario.",
+        "properties": {
+          "hospital": {
+            "minLength": 1,
+            "title": "Hospital",
+            "type": "string"
+          },
+          "shortage_units": {
+            "ge": 0,
+            "title": "Shortage Units",
+            "type": "integer"
+          },
+          "substitution_cost": {
+            "title": "Substitution Cost",
+            "type": "number"
+          },
+          "transport_cost": {
+            "title": "Transport Cost",
+            "type": "number"
+          }
+        },
+        "required": [
+          "hospital",
+          "shortage_units",
+          "transport_cost",
+          "substitution_cost"
+        ],
+        "title": "HospitalClearAttributionRecord",
+        "type": "object"
+      },
+      "HospitalConfig": {
+        "additionalProperties": false,
+        "description": "Configuration for a single hospital node.",
+        "properties": {
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "inventory": {
+            "additionalProperties": {
+              "ge": 0,
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "O-",
+                "O+",
+                "A-",
+                "A+",
+                "B-",
+                "B+",
+                "AB-",
+                "AB+"
+              ]
+            },
+            "title": "Inventory",
+            "type": "object"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "replenishment": {
+            "additionalProperties": {
+              "ge": 0,
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "O-",
+                "O+",
+                "A-",
+                "A+",
+                "B-",
+                "B+",
+                "AB-",
+                "AB+"
+              ]
+            },
+            "title": "Replenishment",
+            "type": "object"
+          },
+          "reserve": {
+            "additionalProperties": {
+              "ge": 0,
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "O-",
+                "O+",
+                "A-",
+                "A+",
+                "B-",
+                "B+",
+                "AB-",
+                "AB+"
+              ]
+            },
+            "title": "Reserve",
+            "type": "object"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/HospitalWeightsConfig"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "HospitalConfig",
+        "type": "object"
+      },
+      "HospitalGroupQty": {
+        "additionalProperties": false,
+        "description": "Typed unit count indexed by hospital and blood group.",
+        "properties": {
+          "blood_group": {
+            "enum": [
+              "O-",
+              "O+",
+              "A-",
+              "A+",
+              "B-",
+              "B+",
+              "AB-",
+              "AB+"
+            ],
+            "title": "Blood Group",
+            "type": "string"
+          },
+          "hospital": {
+            "minLength": 1,
+            "title": "Hospital",
+            "type": "string"
+          },
+          "units": {
+            "ge": 0,
+            "title": "Units",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hospital",
+          "blood_group",
+          "units"
+        ],
+        "title": "HospitalGroupQty",
+        "type": "object"
+      },
+      "HospitalRepeatedGameRecord": {
+        "additionalProperties": false,
+        "description": "Per-hospital repeated-game payoffs, sucker/security diagnostics, and delta*.",
+        "properties": {
+          "best_deviation_profile": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Best Deviation Profile",
+            "type": "array"
+          },
+          "best_deviation_strategy": {
+            "title": "Best Deviation Strategy",
+            "type": "number"
+          },
+          "hospital": {
+            "minLength": 1,
+            "title": "Hospital",
+            "type": "string"
+          },
+          "punishment_action": {
+            "title": "Punishment Action",
+            "type": "number"
+          },
+          "security_strategy": {
+            "title": "Security Strategy",
+            "type": "number"
+          },
+          "security_worst_case_profile": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Security Worst Case Profile",
+            "type": "array"
+          },
+          "sucker_profile": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Sucker Profile",
+            "type": "array"
+          },
+          "target_action": {
+            "title": "Target Action",
+            "type": "number"
+          },
+          "threshold_result": {
+            "$ref": "#/components/schemas/GrimTriggerThresholdRecord"
+          },
+          "u_C": {
+            "title": "U C",
+            "type": "number"
+          },
+          "u_P": {
+            "title": "U P",
+            "type": "number"
+          },
+          "u_T": {
+            "title": "U T",
+            "type": "number"
+          },
+          "u_security": {
+            "title": "U Security",
+            "type": "number"
+          },
+          "u_sucker": {
+            "title": "U Sucker",
+            "type": "number"
+          },
+          "validity": {
+            "$ref": "#/components/schemas/HospitalValidityChecksRecord"
+          }
+        },
+        "required": [
+          "hospital",
+          "target_action",
+          "punishment_action",
+          "u_T",
+          "u_C",
+          "u_P",
+          "u_sucker",
+          "u_security",
+          "best_deviation_strategy",
+          "best_deviation_profile",
+          "sucker_profile",
+          "security_strategy",
+          "security_worst_case_profile",
+          "validity",
+          "threshold_result"
+        ],
+        "title": "HospitalRepeatedGameRecord",
+        "type": "object"
+      },
+      "HospitalValidityChecksRecord": {
+        "additionalProperties": false,
+        "description": "Model 4 Prisoner's Dilemma validity flags using documented sucker payoff.",
+        "properties": {
+          "all_pd_checks_pass": {
+            "title": "All Pd Checks Pass",
+            "type": "boolean"
+          },
+          "coop_beats_punishment": {
+            "title": "Coop Beats Punishment",
+            "type": "boolean"
+          },
+          "denominator_nonzero": {
+            "title": "Denominator Nonzero",
+            "type": "boolean"
+          },
+          "is_prisoners_dilemma": {
+            "title": "Is Prisoners Dilemma",
+            "type": "boolean"
+          },
+          "mutual_coop_beats_alternating": {
+            "title": "Mutual Coop Beats Alternating",
+            "type": "boolean"
+          },
+          "punishment_beats_sucker": {
+            "title": "Punishment Beats Sucker",
+            "type": "boolean"
+          },
+          "redundancy_note": {
+            "title": "Redundancy Note",
+            "type": "string"
+          },
+          "temptation_beats_coop": {
+            "title": "Temptation Beats Coop",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "temptation_beats_coop",
+          "coop_beats_punishment",
+          "punishment_beats_sucker",
+          "mutual_coop_beats_alternating",
+          "denominator_nonzero",
+          "is_prisoners_dilemma",
+          "all_pd_checks_pass",
+          "redundancy_note"
+        ],
+        "title": "HospitalValidityChecksRecord",
+        "type": "object"
+      },
+      "HospitalWeightsConfig": {
+        "additionalProperties": false,
+        "description": "Optional per-hospital utility weights; omitted fields inherit system weights.",
+        "properties": {
+          "alpha": {
+            "anyOf": [
+              {
+                "ge": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alpha"
+          },
+          "beta": {
+            "anyOf": [
+              {
+                "ge": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beta"
+          },
+          "eta": {
+            "anyOf": [
+              {
+                "ge": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eta"
+          },
+          "gamma": {
+            "anyOf": [
+              {
+                "ge": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gamma"
+          }
+        },
+        "title": "HospitalWeightsConfig",
+        "type": "object"
+      },
+      "LocalSubRecord": {
+        "additionalProperties": false,
+        "description": "Typed local substitution record for intra-hospital compatible unit assignment.",
+        "properties": {
+          "donor_group": {
+            "enum": [
+              "O-",
+              "O+",
+              "A-",
+              "A+",
+              "B-",
+              "B+",
+              "AB-",
+              "AB+"
+            ],
+            "title": "Donor Group",
+            "type": "string"
+          },
+          "hospital": {
+            "minLength": 1,
+            "title": "Hospital",
+            "type": "string"
+          },
+          "recipient_group": {
+            "enum": [
+              "O-",
+              "O+",
+              "A-",
+              "A+",
+              "B-",
+              "B+",
+              "AB-",
+              "AB+"
+            ],
+            "title": "Recipient Group",
+            "type": "string"
+          },
+          "units": {
+            "ge": 0,
+            "title": "Units",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hospital",
+          "donor_group",
+          "recipient_group",
+          "units"
+        ],
+        "title": "LocalSubRecord",
+        "type": "object"
+      },
+      "PlayerDeviationsRecord": {
+        "additionalProperties": false,
+        "description": "All alternative unilateral strategy payoffs for one hospital.",
+        "properties": {
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/AlternativePayoffRecord"
+            },
+            "title": "Alternatives",
+            "type": "array"
+          },
+          "hospital": {
+            "minLength": 1,
+            "title": "Hospital",
+            "type": "string"
+          }
+        },
+        "required": [
+          "hospital",
+          "alternatives"
+        ],
+        "title": "PlayerDeviationsRecord",
+        "type": "object"
+      },
+      "PresetsResponse": {
+        "additionalProperties": false,
+        "description": "List of named synthetic demo presets for the interactive Lab.",
+        "properties": {
+          "core_version": {
+            "title": "Core Version",
+            "type": "string"
+          },
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/DemoPreset"
+            },
+            "title": "Presets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "core_version",
+          "presets"
+        ],
+        "title": "PresetsResponse",
+        "type": "object"
+      },
+      "ProfileMetricsRecord": {
+        "additionalProperties": false,
+        "description": "Expected \u00a79 metrics for a fixed profile and mechanism.",
+        "properties": {
+          "demand_fulfillment_rate": {
+            "title": "Demand Fulfillment Rate",
+            "type": "number"
+          },
+          "future_exposure": {
+            "title": "Future Exposure",
+            "type": "number"
+          },
+          "retained_inventory": {
+            "title": "Retained Inventory",
+            "type": "number"
+          },
+          "social_cost": {
+            "title": "Social Cost",
+            "type": "number"
+          },
+          "substitution_cost": {
+            "title": "Substitution Cost",
+            "type": "number"
+          },
+          "total_demand": {
+            "title": "Total Demand",
+            "type": "number"
+          },
+          "transport_cost": {
+            "title": "Transport Cost",
+            "type": "number"
+          },
+          "unmet_demand": {
+            "title": "Unmet Demand",
+            "type": "number"
+          }
+        },
+        "required": [
+          "total_demand",
+          "unmet_demand",
+          "demand_fulfillment_rate",
+          "transport_cost",
+          "substitution_cost",
+          "retained_inventory",
+          "future_exposure",
+          "social_cost"
+        ],
+        "title": "ProfileMetricsRecord",
+        "type": "object"
+      },
+      "ProfilePayoffRecord": {
+        "additionalProperties": false,
+        "description": "Expected hospital payoffs and system social cost for one strategy profile.",
+        "properties": {
+          "expected_social_cost": {
+            "title": "Expected Social Cost",
+            "type": "number"
+          },
+          "payoffs": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "minLength": 1
+            },
+            "title": "Payoffs",
+            "type": "object"
+          },
+          "profile": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Profile",
+            "type": "array"
+          },
+          "profile_key": {
+            "title": "Profile Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profile",
+          "profile_key",
+          "payoffs",
+          "expected_social_cost"
+        ],
+        "title": "ProfilePayoffRecord",
+        "type": "object"
+      },
+      "PublishedBundle": {
+        "additionalProperties": false,
+        "description": "Compact schema-validated JSON bundle exported for frontend consumption.",
+        "properties": {
+          "clinical_boundary_notice": {
+            "default": "Simplified ABO/Rh strategic simulation only; not a clinical transfusion tool.",
+            "title": "Clinical Boundary Notice",
+            "type": "string"
+          },
+          "compatibility_summary": {
+            "additionalProperties": true,
+            "title": "Compatibility Summary",
+            "type": "object"
+          },
+          "config_hash": {
+            "title": "Config Hash",
+            "type": "string"
+          },
+          "core_version": {
+            "title": "Core Version",
+            "type": "string"
+          },
+          "equilibria": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Equilibria",
+            "type": "array"
+          },
+          "experiments": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Experiments",
+            "type": "array"
+          },
+          "master_seed": {
+            "minimum": 0.0,
+            "title": "Master Seed",
+            "type": "integer"
+          },
+          "mechanisms": {
+            "items": {
+              "enum": [
+                "M0",
+                "M1",
+                "M2",
+                "M3-pool",
+                "M3-opt"
+              ],
+              "type": "string"
+            },
+            "title": "Mechanisms",
+            "type": "array"
+          },
+          "metrics": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "monte_carlo_draws": {
+            "minimum": 0.0,
+            "title": "Monte Carlo Draws",
+            "type": "integer"
+          },
+          "n_hospitals": {
+            "minimum": 1.0,
+            "title": "N Hospitals",
+            "type": "integer"
+          },
+          "n_scenarios": {
+            "minimum": 1.0,
+            "title": "N Scenarios",
+            "type": "integer"
+          },
+          "oracle_summary": {
+            "additionalProperties": true,
+            "title": "Oracle Summary",
+            "type": "object"
+          },
+          "poa_pos": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Poa Pos",
+            "type": "array"
+          },
+          "repeated_game": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Repeated Game",
+            "type": "array"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "default": "1.0.0",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "summary": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Summary",
+            "type": "array"
+          },
+          "sweeps": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Sweeps",
+            "type": "array"
+          },
+          "synthetic_data_notice": {
+            "default": "All results use synthetic scenario/inventory data. No real patient records.",
+            "title": "Synthetic Data Notice",
+            "type": "string"
+          }
+        },
+        "required": [
+          "core_version",
+          "run_id",
+          "experiments",
+          "config_hash",
+          "master_seed",
+          "monte_carlo_draws",
+          "n_hospitals",
+          "n_scenarios",
+          "mechanisms"
+        ],
+        "title": "PublishedBundle",
+        "type": "object"
+      },
+      "PunishmentProfileRecord": {
+        "additionalProperties": false,
+        "description": "Grim Trigger analysis evaluated under a single pure-strategy Nash punishment.",
+        "properties": {
+          "all_pd_checks_pass": {
+            "title": "All Pd Checks Pass",
+            "type": "boolean"
+          },
+          "governing_hospitals": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Governing Hospitals",
+            "type": "array"
+          },
+          "hospital_results": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/HospitalRepeatedGameRecord"
+            },
+            "propertyNames": {
+              "minLength": 1
+            },
+            "title": "Hospital Results",
+            "type": "object"
+          },
+          "is_strict_equilibrium": {
+            "title": "Is Strict Equilibrium",
+            "type": "boolean"
+          },
+          "is_threshold_valid": {
+            "title": "Is Threshold Valid",
+            "type": "boolean"
+          },
+          "is_unconditionally_valid": {
+            "title": "Is Unconditionally Valid",
+            "type": "boolean"
+          },
+          "punishment_payoffs": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Punishment Payoffs",
+            "type": "array"
+          },
+          "punishment_profile": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Punishment Profile",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "valid_pd",
+              "valid_with_non_pd_warnings",
+              "invalid_threshold",
+              "undefined_zero_denominator"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "status_reason": {
+            "title": "Status Reason",
+            "type": "string"
+          },
+          "system_threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "System Threshold"
+          }
+        },
+        "required": [
+          "punishment_profile",
+          "punishment_payoffs",
+          "is_strict_equilibrium",
+          "hospital_results",
+          "governing_hospitals",
+          "is_threshold_valid",
+          "all_pd_checks_pass",
+          "is_unconditionally_valid",
+          "status",
+          "status_reason"
+        ],
+        "title": "PunishmentProfileRecord",
+        "type": "object"
+      },
+      "RegretRecord": {
+        "additionalProperties": false,
+        "description": "Maximum-regret summary (used directly and as no-NE epsilon fallback).",
+        "properties": {
+          "is_epsilon_fallback": {
+            "title": "Is Epsilon Fallback",
+            "type": "boolean"
+          },
+          "is_pure_nash": {
+            "title": "Is Pure Nash",
+            "type": "boolean"
+          },
+          "max_regret": {
+            "title": "Max Regret",
+            "type": "number"
+          },
+          "player_regrets": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "minLength": 1
+            },
+            "title": "Player Regrets",
+            "type": "object"
+          },
+          "profile": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Profile",
+            "type": "array"
+          },
+          "profile_key": {
+            "title": "Profile Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profile",
+          "profile_key",
+          "max_regret",
+          "player_regrets",
+          "is_pure_nash",
+          "is_epsilon_fallback"
+        ],
+        "title": "RegretRecord",
+        "type": "object"
+      },
+      "RepeatedRequest": {
+        "additionalProperties": false,
+        "description": "Mutually exclusive request contract for ``POST /api/repeated``.",
+        "properties": {
+          "discount_factor": {
+            "anyOf": [
+              {
+                "gt": 0.0,
+                "lt": 1.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discount Factor"
+          },
+          "game": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GameSolveRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "supplied_payoffs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SuppliedPayoffTable"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target": {
+            "default": "full_sharing",
+            "enum": [
+              "full_sharing",
+              "social_optimum"
+            ],
+            "title": "Target",
+            "type": "string"
+          },
+          "tol": {
+            "default": 0.0,
+            "ge": 0.0,
+            "title": "Tol",
+            "type": "number"
+          }
+        },
+        "title": "RepeatedRequest",
+        "type": "object"
+      },
+      "RepeatedResponse": {
+        "additionalProperties": false,
+        "description": "Complete Model 4 Grim Trigger report for ``POST /api/repeated``.",
+        "properties": {
+          "core_version": {
+            "title": "Core Version",
+            "type": "string"
+          },
+          "discount_factor": {
+            "anyOf": [
+              {
+                "gt": 0.0,
+                "lt": 1.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discount Factor"
+          },
+          "headline_governing_hospitals": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Headline Governing Hospitals",
+            "type": "array"
+          },
+          "headline_punishment_profile": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headline Punishment Profile"
+          },
+          "headline_threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headline Threshold"
+          },
+          "overall_explanation": {
+            "title": "Overall Explanation",
+            "type": "string"
+          },
+          "overall_status": {
+            "enum": [
+              "valid_cooperation_threshold",
+              "no_valid_punishment_threshold",
+              "no_pure_equilibrium"
+            ],
+            "title": "Overall Status",
+            "type": "string"
+          },
+          "players": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Players",
+            "type": "array"
+          },
+          "punishment_equilibria": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Punishment Equilibria",
+            "type": "array"
+          },
+          "punishment_reports": {
+            "items": {
+              "$ref": "#/components/schemas/PunishmentProfileRecord"
+            },
+            "title": "Punishment Reports",
+            "type": "array"
+          },
+          "security_payoffs": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SecurityPayoffRecord"
+            },
+            "propertyNames": {
+              "minLength": 1
+            },
+            "title": "Security Payoffs",
+            "type": "object"
+          },
+          "sucker_payoffs": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "minLength": 1
+            },
+            "title": "Sucker Payoffs",
+            "type": "object"
+          },
+          "sustained_at_discount_factor": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sustained At Discount Factor"
+          },
+          "target_choice": {
+            "enum": [
+              "full_sharing",
+              "social_optimum"
+            ],
+            "title": "Target Choice",
+            "type": "string"
+          },
+          "target_profile": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Target Profile",
+            "type": "array"
+          }
+        },
+        "required": [
+          "core_version",
+          "players",
+          "target_choice",
+          "target_profile",
+          "punishment_equilibria",
+          "punishment_reports",
+          "security_payoffs",
+          "sucker_payoffs",
+          "headline_governing_hospitals",
+          "overall_status",
+          "overall_explanation"
+        ],
+        "title": "RepeatedResponse",
+        "type": "object"
+      },
+      "RunManifest": {
+        "additionalProperties": false,
+        "description": "Auditable manifest recorded alongside every Phase 6 experiment run.",
+        "properties": {
+          "baseline_snapshot_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Snapshot Hash"
+          },
+          "completed_at": {
+            "title": "Completed At",
+            "type": "string"
+          },
+          "config": {
+            "additionalProperties": true,
+            "title": "Config",
+            "type": "object"
+          },
+          "config_hash": {
+            "title": "Config Hash",
+            "type": "string"
+          },
+          "core_version": {
+            "title": "Core Version",
+            "type": "string"
+          },
+          "dependency_versions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Dependency Versions",
+            "type": "object"
+          },
+          "execution_mode": {
+            "enum": [
+              "serial",
+              "multiprocessing"
+            ],
+            "title": "Execution Mode",
+            "type": "string"
+          },
+          "experiments": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Experiments",
+            "type": "array"
+          },
+          "git_commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Git Commit"
+          },
+          "master_seed": {
+            "minimum": 0.0,
+            "title": "Master Seed",
+            "type": "integer"
+          },
+          "mechanisms": {
+            "items": {
+              "enum": [
+                "M0",
+                "M1",
+                "M2",
+                "M3-pool",
+                "M3-opt"
+              ],
+              "type": "string"
+            },
+            "title": "Mechanisms",
+            "type": "array"
+          },
+          "monte_carlo_draws": {
+            "minimum": 0.0,
+            "title": "Monte Carlo Draws",
+            "type": "integer"
+          },
+          "n_hospitals": {
+            "minimum": 1.0,
+            "title": "N Hospitals",
+            "type": "integer"
+          },
+          "n_scenarios": {
+            "minimum": 1.0,
+            "title": "N Scenarios",
+            "type": "integer"
+          },
+          "outputs": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ArtifactFileMetadata"
+            },
+            "title": "Outputs",
+            "type": "object"
+          },
+          "python_version": {
+            "title": "Python Version",
+            "type": "string"
+          },
+          "rng_algorithm": {
+            "default": "PCG64",
+            "title": "Rng Algorithm",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "runtime_seconds": {
+            "minimum": 0.0,
+            "title": "Runtime Seconds",
+            "type": "number"
+          },
+          "schema_version": {
+            "default": "1.0.0",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "seed_derivation": {
+            "default": "numpy.random.SeedSequence([master_seed, replicate_id]) -> canonical U[0, 1) stream + Poisson inverse-CDF coupling",
+            "title": "Seed Derivation",
+            "type": "string"
+          },
+          "started_at": {
+            "title": "Started At",
+            "type": "string"
+          },
+          "strategy_profiles": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Strategy Profiles",
+            "type": "array"
+          },
+          "worker_count": {
+            "minimum": 1.0,
+            "title": "Worker Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "experiments",
+          "config",
+          "config_hash",
+          "master_seed",
+          "monte_carlo_draws",
+          "n_hospitals",
+          "n_scenarios",
+          "mechanisms",
+          "execution_mode",
+          "worker_count",
+          "started_at",
+          "completed_at",
+          "runtime_seconds",
+          "core_version",
+          "dependency_versions",
+          "outputs"
+        ],
+        "title": "RunManifest",
+        "type": "object"
+      },
+      "ScenarioGenerateRequest": {
+        "additionalProperties": false,
+        "description": "Seeded Poisson surge-scenario generation request for ``POST /api/scenarios/generate``.",
+        "properties": {
+          "base_demand": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "ge": 0.0,
+                "type": "number"
+              },
+              "propertyNames": {
+                "enum": [
+                  "O-",
+                  "O+",
+                  "A-",
+                  "A+",
+                  "B-",
+                  "B+",
+                  "AB-",
+                  "AB+"
+                ]
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "minLength": 1
+            },
+            "title": "Base Demand",
+            "type": "object"
+          },
+          "group_surge_multiplier": {
+            "default": 2.0,
+            "ge": 0.0,
+            "title": "Group Surge Multiplier",
+            "type": "number"
+          },
+          "hospital_surge_multiplier": {
+            "default": 2.0,
+            "ge": 0.0,
+            "title": "Hospital Surge Multiplier",
+            "type": "number"
+          },
+          "hospitals": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Hospitals",
+            "type": "array"
+          },
+          "multi_surge_hospitals": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 2,
+            "title": "Multi Surge Hospitals",
+            "type": "array"
+          },
+          "multi_surge_multiplier": {
+            "default": 1.5,
+            "ge": 0.0,
+            "title": "Multi Surge Multiplier",
+            "type": "number"
+          },
+          "probabilities": {
+            "items": {
+              "ge": 0.0,
+              "le": 1.0,
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Probabilities",
+            "type": "array"
+          },
+          "seed": {
+            "ge": 0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "surge_group": {
+            "enum": [
+              "O-",
+              "O+",
+              "A-",
+              "A+",
+              "B-",
+              "B+",
+              "AB-",
+              "AB+"
+            ],
+            "title": "Surge Group",
+            "type": "string"
+          },
+          "surge_hospital": {
+            "minLength": 1,
+            "title": "Surge Hospital",
+            "type": "string"
+          }
+        },
+        "required": [
+          "hospitals",
+          "base_demand",
+          "surge_hospital",
+          "multi_surge_hospitals",
+          "surge_group",
+          "seed"
+        ],
+        "title": "ScenarioGenerateRequest",
+        "type": "object"
+      },
+      "ScenarioGenerateResponse": {
+        "additionalProperties": false,
+        "description": "Generated synthetic scenario set for ``POST /api/scenarios/generate``.",
+        "properties": {
+          "core_version": {
+            "title": "Core Version",
+            "type": "string"
+          },
+          "omega_set_id": {
+            "title": "Omega Set Id",
+            "type": "string"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/GeneratedScenarioRecord"
+            },
+            "title": "Scenarios",
+            "type": "array"
+          },
+          "seed": {
+            "ge": 0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "synthetic_data_notice": {
+            "default": "Generated from synthetic rates via seeded Poisson sampling; not a demand forecast.",
+            "title": "Synthetic Data Notice",
+            "type": "string"
+          }
+        },
+        "required": [
+          "core_version",
+          "seed",
+          "omega_set_id",
+          "scenarios"
+        ],
+        "title": "ScenarioGenerateResponse",
+        "type": "object"
+      },
+      "SecurityPayoffRecord": {
+        "additionalProperties": false,
+        "description": "Pure-strategy security (maxmin) diagnostic for one hospital.",
+        "properties": {
+          "player": {
+            "minLength": 1,
+            "title": "Player",
+            "type": "string"
+          },
+          "security_strategy": {
+            "title": "Security Strategy",
+            "type": "number"
+          },
+          "u_security": {
+            "title": "U Security",
+            "type": "number"
+          },
+          "worst_case_profile": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Worst Case Profile",
+            "type": "array"
+          }
+        },
+        "required": [
+          "player",
+          "u_security",
+          "security_strategy",
+          "worst_case_profile"
+        ],
+        "title": "SecurityPayoffRecord",
+        "type": "object"
+      },
+      "SuppliedPayoffEntry": {
+        "additionalProperties": false,
+        "description": "Single strategy profile row in a caller-supplied finite payoff table.",
+        "properties": {
+          "payoffs": {
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "title": "Payoffs",
+            "type": "array"
+          },
+          "profile": {
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "title": "Profile",
+            "type": "array"
+          }
+        },
+        "required": [
+          "profile",
+          "payoffs"
+        ],
+        "title": "SuppliedPayoffEntry",
+        "type": "object"
+      },
+      "SuppliedPayoffTable": {
+        "additionalProperties": false,
+        "description": "Complete Cartesian stage-game payoff table supplied directly to ``/api/repeated``.",
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/SuppliedPayoffEntry"
+            },
+            "minItems": 1,
+            "title": "Entries",
+            "type": "array"
+          },
+          "players": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Players",
+            "type": "array"
+          },
+          "sharing_levels": {
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "title": "Sharing Levels",
+            "type": "array"
+          },
+          "social_optimum_profile": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Social Optimum Profile"
+          }
+        },
+        "required": [
+          "players",
+          "entries"
+        ],
+        "title": "SuppliedPayoffTable",
+        "type": "object"
+      },
+      "TransferRecord": {
+        "additionalProperties": false,
+        "description": "Typed inter-hospital transfer record without stringified tuple keys.",
+        "properties": {
+          "donor_group": {
+            "enum": [
+              "O-",
+              "O+",
+              "A-",
+              "A+",
+              "B-",
+              "B+",
+              "AB-",
+              "AB+"
+            ],
+            "title": "Donor Group",
+            "type": "string"
+          },
+          "from_hospital": {
+            "minLength": 1,
+            "title": "From Hospital",
+            "type": "string"
+          },
+          "recipient_group": {
+            "enum": [
+              "O-",
+              "O+",
+              "A-",
+              "A+",
+              "B-",
+              "B+",
+              "AB-",
+              "AB+"
+            ],
+            "title": "Recipient Group",
+            "type": "string"
+          },
+          "to_hospital": {
+            "minLength": 1,
+            "title": "To Hospital",
+            "type": "string"
+          },
+          "units": {
+            "ge": 0,
+            "title": "Units",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "from_hospital",
+          "to_hospital",
+          "donor_group",
+          "recipient_group",
+          "units"
+        ],
+        "title": "TransferRecord",
+        "type": "object"
+      },
+      "ValidationErrorDetail": {
+        "additionalProperties": true,
+        "description": "Typed FastAPI/Pydantic validation error item permitting diagnostic metadata.",
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Loc",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Msg",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationErrorDetail",
+        "type": "object"
+      },
+      "WeakDominanceRecord": {
+        "additionalProperties": false,
+        "description": "Mirror of ``vitallink_core.game_theory.equilibrium.DominanceCheck``.",
+        "properties": {
+          "candidate": {
+            "title": "Candidate",
+            "type": "number"
+          },
+          "counterexamples": {
+            "items": {
+              "$ref": "#/components/schemas/DominanceCounterexampleRecord"
+            },
+            "title": "Counterexamples",
+            "type": "array"
+          },
+          "player": {
+            "minLength": 1,
+            "title": "Player",
+            "type": "string"
+          },
+          "strict_advantage_over_each_alt": {
+            "items": {
+              "$ref": "#/components/schemas/DominanceAlternativeStatusRecord"
+            },
+            "title": "Strict Advantage Over Each Alt",
+            "type": "array"
+          },
+          "weakly_best_everywhere": {
+            "title": "Weakly Best Everywhere",
+            "type": "boolean"
+          },
+          "weakly_dominant": {
+            "title": "Weakly Dominant",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "player",
+          "candidate",
+          "weakly_best_everywhere",
+          "weakly_dominant",
+          "strict_advantage_over_each_alt",
+          "counterexamples"
+        ],
+        "title": "WeakDominanceRecord",
+        "type": "object"
+      },
+      "WeightsConfig": {
+        "additionalProperties": false,
+        "description": "System-level cost, penalty, and social-cost weights.",
+        "properties": {
+          "eta_bar": {
+            "ge": 0.0,
+            "title": "Eta Bar",
+            "type": "number"
+          },
+          "kappa": {
+            "default": 1.0,
+            "ge": 0.0,
+            "title": "Kappa",
+            "type": "number"
+          },
+          "lambda_p": {
+            "ge": 0.0,
+            "title": "Lambda P",
+            "type": "number"
+          },
+          "lambda_s": {
+            "ge": 0.0,
+            "title": "Lambda S",
+            "type": "number"
+          },
+          "lambda_t": {
+            "ge": 0.0,
+            "title": "Lambda T",
+            "type": "number"
+          },
+          "theta": {
+            "default": 0.5,
+            "ge": 0.0,
+            "le": 1.0,
+            "title": "Theta",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lambda_s",
+          "lambda_t",
+          "lambda_p",
+          "eta_bar"
+        ],
+        "title": "WeightsConfig",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Thin FastAPI wrapper exposing vitallink_core mathematical, optimization, and game-theoretic models.",
+    "title": "VitalLink API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/clear": {
+      "post": {
+        "operationId": "post_clear_api_clear_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClearRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClearResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation or limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Execution timeout"
+          }
+        },
+        "summary": "Clear one demand scenario using core local-first and min-cost flow",
+        "tags": [
+          "clearing"
+        ]
+      }
+    },
+    "/api/compat": {
+      "get": {
+        "operationId": "get_compatibility_api_compat_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompatResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation or limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Execution timeout"
+          }
+        },
+        "summary": "ABO/Rh compatibility matrix, antigen sets, derivations, and theorems T1-T7",
+        "tags": [
+          "compatibility"
+        ]
+      }
+    },
+    "/api/experiments": {
+      "get": {
+        "operationId": "list_experiments_api_experiments_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation or limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Execution timeout"
+          }
+        },
+        "summary": "List published experiment runs",
+        "tags": [
+          "experiments"
+        ]
+      }
+    },
+    "/api/experiments/{run_id}": {
+      "get": {
+        "operationId": "get_experiment_api_experiments__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation or limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Execution timeout"
+          }
+        },
+        "summary": "Fetch manifest and published summary bundle for a published run",
+        "tags": [
+          "experiments"
+        ]
+      }
+    },
+    "/api/game/solve": {
+      "post": {
+        "operationId": "post_game_solve_api_game_solve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameSolveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameSolveResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation or limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Execution timeout"
+          }
+        },
+        "summary": "Solve payoff table, Nash equilibria, social costs, PoA/PoS, and M3 benchmarks",
+        "tags": [
+          "game-theory"
+        ]
+      }
+    },
+    "/api/presets": {
+      "get": {
+        "operationId": "get_presets_api_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresetsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation or limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Execution timeout"
+          }
+        },
+        "summary": "Three deterministic synthetic demo presets for the Lab",
+        "tags": [
+          "clearing"
+        ]
+      }
+    },
+    "/api/repeated": {
+      "post": {
+        "operationId": "post_repeated_api_repeated_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepeatedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepeatedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation or limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Execution timeout"
+          }
+        },
+        "summary": "Compute Model 4 Grim Trigger thresholds and PD validity checks",
+        "tags": [
+          "repeated-game"
+        ]
+      }
+    },
+    "/api/scenarios/generate": {
+      "post": {
+        "description": "Generate a reproducible 4-scenario Omega set (normal, single-hospital surge, multi-hospital surge, and single-blood-group surge) using core seeded Poisson sampling driven by SeedSequence(seed).spawn(4). Produced demand values are synthetic simulation inputs, not forecasts or clinical recommendations.",
+        "operationId": "post_generate_scenarios_api_scenarios_generate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenarioGenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioGenerateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation or limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Execution timeout"
+          }
+        },
+        "summary": "Generate deterministic synthetic 4-scenario Poisson demand set",
+        "tags": [
+          "scenarios"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation or limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Execution timeout"
+          }
+        },
+        "summary": "API liveness and core version",
+        "tags": [
+          "system"
+        ]
+      }
+    }
+  }
+}
