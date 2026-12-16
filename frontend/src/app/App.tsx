@@ -1,9 +1,9 @@
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import { BrowserRouter, Link, Route, Routes } from "react-router";
 
 import { createVitalLinkQueryClient } from "@/api/queries";
-import { Button, EmptyState } from "@/design/primitives";
+import { Button, Card, CardContent, EmptyState, LoadingIndicator } from "@/design/primitives";
 import { OverviewPage } from "@/features/overview/OverviewPage";
 import { PlannedRoutePage } from "@/features/placeholders/PlannedRoutePage";
 import { AppShell } from "./AppShell";
@@ -11,40 +11,57 @@ import { APP_ROUTES } from "./routes";
 import { ThemeProvider } from "./theme";
 import type { ThemeMode } from "./themeContext";
 
+const LogicExplorerPage = lazy(
+  () => import("@/features/logic-explorer/LogicExplorerPage"),
+);
+
 export interface AppProvidersProps {
   queryClient?: QueryClient;
   initialTheme?: ThemeMode;
 }
 
 export function AppRoutes() {
-  const plannedRoutes = APP_ROUTES.filter((r) => r.id !== "overview");
+  const plannedRoutes = APP_ROUTES.filter(
+    (r) => r.id !== "overview" && r.id !== "logic",
+  );
 
   return (
     <AppShell>
-      <Routes>
-        <Route path="/" element={<OverviewPage />} />
-        {plannedRoutes.map((route) => (
-          <Route
-            key={route.id}
-            path={route.path}
-            element={<PlannedRoutePage route={route} />}
-          />
-        ))}
-        <Route
-          path="*"
-          element={
-            <EmptyState
-              title="Route not found"
-              description="The requested VitalLink workspace path does not exist."
-              action={
-                <Link to="/">
-                  <Button variant="primary">Go to Overview</Button>
-                </Link>
-              }
+      <Suspense
+        fallback={
+          <Card>
+            <CardContent className="pt-5">
+              <LoadingIndicator label="Loading workspace…" />
+            </CardContent>
+          </Card>
+        }
+      >
+        <Routes>
+          <Route path="/" element={<OverviewPage />} />
+          <Route path="/logic" element={<LogicExplorerPage />} />
+          {plannedRoutes.map((route) => (
+            <Route
+              key={route.id}
+              path={route.path}
+              element={<PlannedRoutePage route={route} />}
             />
-          }
-        />
-      </Routes>
+          ))}
+          <Route
+            path="*"
+            element={
+              <EmptyState
+                title="Route not found"
+                description="The requested VitalLink workspace path does not exist."
+                action={
+                  <Link to="/">
+                    <Button variant="primary">Go to Overview</Button>
+                  </Link>
+                }
+              />
+            }
+          />
+        </Routes>
+      </Suspense>
     </AppShell>
   );
 }

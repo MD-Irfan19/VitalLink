@@ -63,10 +63,10 @@ test.describe("Phase 8A.1 Foundation & Visual Identity Smoke Suite", () => {
     // Navigate directly and verify back/forward navigation.
     await page
       .getByRole("navigation", { name: "Primary navigation" })
-      .getByRole("link", { name: /Logic Explorer/i })
+      .getByRole("link", { name: /Scenario Lab/i })
       .click();
-    await expect(page).toHaveURL(/\/logic$/);
-    await expect(page.getByRole("heading", { name: "Logic Explorer", exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/lab$/);
+    await expect(page.getByRole("heading", { name: "Scenario Lab", exact: true })).toBeVisible();
 
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);

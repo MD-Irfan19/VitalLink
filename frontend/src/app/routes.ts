@@ -29,7 +29,7 @@ export const APP_ROUTES: readonly NavRouteSpec[] = [
     label: "Logic Explorer",
     shortLabel: "Logic",
     stage: "8B",
-    status: "planned",
+    status: "active",
     dataPath: "Live API compatibility derivation",
     plannedEndpoints: "GET /api/compat",
     description:

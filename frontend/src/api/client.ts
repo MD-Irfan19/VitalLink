@@ -178,13 +178,13 @@ export interface RequestOptions {
 
 export class VitalLinkApiClient {
   readonly baseUrl: string;
-  private readonly fetchImpl: typeof fetch;
+  private readonly customFetch?: typeof fetch;
   private readonly getTimeoutMs: number;
   private readonly postTimeoutMs: number;
 
   constructor(config: ApiClientConfig = {}) {
     this.baseUrl = resolveApiBaseUrl(config.baseUrl);
-    this.fetchImpl = config.fetchImpl ?? globalThis.fetch.bind(globalThis);
+    this.customFetch = config.fetchImpl;
     this.getTimeoutMs = config.getTimeoutMs ?? DEFAULT_GET_TIMEOUT_MS;
     this.postTimeoutMs = config.postTimeoutMs ?? DEFAULT_POST_TIMEOUT_MS;
   }
@@ -212,7 +212,8 @@ export class VitalLinkApiClient {
     }
 
     try {
-      const response = await this.fetchImpl(url, {
+      const fetchFn = this.customFetch ?? globalThis.fetch;
+      const response = await fetchFn(url, {
         method,
         headers,
         body: serializedBody,

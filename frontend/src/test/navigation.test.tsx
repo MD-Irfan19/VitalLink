@@ -42,8 +42,13 @@ describe("Application navigation and responsive mobile drawer", () => {
     const sidebarNav = screen.getByRole("navigation", { name: "Primary navigation" });
     await user.click(within(sidebarNav).getByRole("link", { name: /Logic Explorer/i }));
 
-    expect(screen.getByRole("heading", { name: "Logic Explorer" })).toBeInTheDocument();
-    expect(screen.getByText(/will be implemented in Phase 8B/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Logic Explorer" }),
+    ).toBeInTheDocument();
+
+    await user.click(within(sidebarNav).getByRole("link", { name: /Scenario Lab/i }));
+    expect(screen.getByRole("heading", { name: "Scenario Lab" })).toBeInTheDocument();
+    expect(screen.getByText(/will be implemented in Phase 8C/i)).toBeInTheDocument();
 
     await user.click(within(sidebarNav).getByRole("link", { name: /Methodology/i }));
     expect(screen.getByRole("heading", { name: "Methodology" })).toBeInTheDocument();

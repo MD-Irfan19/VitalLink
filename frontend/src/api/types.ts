@@ -11,6 +11,10 @@ export type ApiSchemas = components["schemas"];
 
 export type HealthResponse = ApiSchemas["HealthResponse"];
 export type CompatResponse = ApiSchemas["CompatResponse"];
+export type CompatDerivationRecord = ApiSchemas["CompatDerivationRecord"];
+export type CompatTheoremRecord = ApiSchemas["CompatTheoremRecord"];
+export type BloodGroupCode = CompatDerivationRecord["donor"];
+export type AntigenCode = CompatDerivationRecord["donor_antigens"][number];
 export type PresetsResponse = ApiSchemas["PresetsResponse"];
 export type ClearRequest = ApiSchemas["ClearRequest"];
 export type ClearResponse = ApiSchemas["ClearResponse"];
