@@ -14,6 +14,9 @@ import type { ThemeMode } from "./themeContext";
 const LogicExplorerPage = lazy(
   () => import("@/features/logic-explorer/LogicExplorerPage"),
 );
+const ScenarioLabPage = lazy(
+  () => import("@/features/scenario-lab/ScenarioLabPage"),
+);
 
 export interface AppProvidersProps {
   queryClient?: QueryClient;
@@ -22,7 +25,7 @@ export interface AppProvidersProps {
 
 export function AppRoutes() {
   const plannedRoutes = APP_ROUTES.filter(
-    (r) => r.id !== "overview" && r.id !== "logic",
+    (r) => r.id !== "overview" && r.id !== "logic" && r.id !== "lab",
   );
 
   return (
@@ -39,6 +42,7 @@ export function AppRoutes() {
         <Routes>
           <Route path="/" element={<OverviewPage />} />
           <Route path="/logic" element={<LogicExplorerPage />} />
+          <Route path="/lab" element={<ScenarioLabPage />} />
           {plannedRoutes.map((route) => (
             <Route
               key={route.id}

@@ -115,32 +115,6 @@ export const CompatibilityMatrix = memo(function CompatibilityMatrix({
 
   return (
     <div className="min-w-0 space-y-3">
-      {/* Live inspected/selected summary strip (supports hover, keyboard focus, and selection) */}
-      <div
-        aria-live="polite"
-        className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--vl-radius-md)] border border-[var(--vl-border)] bg-[var(--vl-bg-subtle)] px-3.5 py-2 text-xs"
-      >
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold text-[var(--vl-ink-primary)]">
-            {inspectedPair ? "Inspecting:" : "Selected:"}{" "}
-            <span className="font-mono">
-              {formatBloodGroupLabel(activeHover.donor)} →{" "}
-              {formatBloodGroupLabel(activeHover.recipient)}
-            </span>
-          </span>
-          {activeHoverTrace && (
-            <span className="text-[var(--vl-ink-secondary)]">
-              {activeHoverTrace.compatible
-                ? `Compatible (${formatAntigenSet(activeHoverTrace.donor_antigens)} ⊆ ${formatAntigenSet(activeHoverTrace.recipient_antigens)}, p=${activeHoverTrace.penalty_kappa_1 ?? 0})`
-                : `Incompatible (missing ${formatAntigenSet(activeHoverTrace.missing_antigens)})`}
-            </span>
-          )}
-        </div>
-        <span className="text-[11px] text-[var(--vl-ink-muted)]">
-          Rows = donor (g) · Columns = recipient (r)
-        </span>
-      </div>
-
       <div className="relative w-full overflow-x-auto rounded-[var(--vl-radius-lg)] border border-[var(--vl-border)] bg-[var(--vl-bg-surface)]">
         <table
           data-testid="compatibility-matrix"
@@ -232,6 +206,32 @@ export const CompatibilityMatrix = memo(function CompatibilityMatrix({
             })}
           </tbody>
         </table>
+      </div>
+
+      {/* Placed below the matrix so hover/focus text changes never shift cell coordinates mid-click */}
+      <div
+        aria-live="polite"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--vl-radius-md)] border border-[var(--vl-border)] bg-[var(--vl-bg-subtle)] px-3.5 py-2 text-xs"
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-semibold text-[var(--vl-ink-primary)]">
+            {inspectedPair ? "Inspecting:" : "Selected:"}{" "}
+            <span className="font-mono">
+              {formatBloodGroupLabel(activeHover.donor)} →{" "}
+              {formatBloodGroupLabel(activeHover.recipient)}
+            </span>
+          </span>
+          {activeHoverTrace && (
+            <span className="text-[var(--vl-ink-secondary)]">
+              {activeHoverTrace.compatible
+                ? `Compatible (${formatAntigenSet(activeHoverTrace.donor_antigens)} ⊆ ${formatAntigenSet(activeHoverTrace.recipient_antigens)}, p=${activeHoverTrace.penalty_kappa_1 ?? 0})`
+                : `Incompatible (missing ${formatAntigenSet(activeHoverTrace.missing_antigens)})`}
+            </span>
+          )}
+        </div>
+        <span className="text-[11px] text-[var(--vl-ink-muted)]">
+          Rows = donor (g) · Columns = recipient (r)
+        </span>
       </div>
     </div>
   );

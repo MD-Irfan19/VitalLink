@@ -98,11 +98,20 @@ test.describe("Phase 8B Logic Explorer User Journey", () => {
     await expect(matrix).toBeVisible();
     await expect(matrix.locator("[data-compatible='true']")).toHaveCount(27);
 
-    // 3. Click A+ donor -> O- recipient and confirm missing {A, RhD}
-    await page.getByTestId("compat-cell-A+-O-").click();
+    // 3. Click A+ donor -> O- recipient and confirm active trace shows missing {A, RhD}
+    const incompatibleCell = page.getByTestId("compat-cell-A+-O-");
+    await incompatibleCell.click();
+    await expect(incompatibleCell).toHaveAttribute("aria-pressed", "true");
     const panel = page.getByTestId("derivation-panel");
-    await expect(panel).toContainText("A+ → O−");
-    await expect(panel).toContainText("Missing recipient antigens {A, RhD}");
+    const activePair = panel.getByTestId("derivation-active-pair");
+    const statusBadge = panel.getByTestId("derivation-status-badge");
+    const outcome = panel.getByTestId("derivation-outcome");
+    await expect(activePair).toHaveText("A+ → O−");
+    await expect(activePair).toHaveAttribute("data-donor", "A+");
+    await expect(activePair).toHaveAttribute("data-recipient", "O-");
+    await expect(statusBadge).toHaveText("Incompatible");
+    await expect(panel.getByTestId("derivation-predicate")).toContainText("{A, RhD} ⊈ ∅");
+    await expect(outcome).toContainText("Missing recipient antigens {A, RhD}");
 
     // 4. Select O- in the lattice and confirm its antigen set and highlight
     const oMinusNode = page.getByTestId("hasse-node-O-");
@@ -128,9 +137,21 @@ test.describe("Phase 8B Logic Explorer User Journey", () => {
     );
     expect(mobileOverflow).toBe(false);
 
-    await page.getByTestId("compat-cell-O--A+").click();
-    await expect(panel).toContainText("O− → A+");
-    await expect(panel).toContainText("Donation permitted");
+    const compatibleCell = page.getByTestId("compat-cell-O--A+");
+    await compatibleCell.click();
+    await expect(compatibleCell).toHaveAttribute("aria-pressed", "true");
+    await expect(activePair).toHaveText("O− → A+");
+    await expect(activePair).toHaveAttribute("data-donor", "O-");
+    await expect(activePair).toHaveAttribute("data-recipient", "A+");
+    await expect(statusBadge).toHaveText("Compatible");
+    await expect(panel.getByTestId("derivation-donor-set")).toContainText("Ant(O−)");
+    await expect(panel.getByTestId("derivation-donor-set")).toContainText("∅");
+    await expect(panel.getByTestId("derivation-recipient-set")).toContainText("Ant(A+)");
+    await expect(panel.getByTestId("derivation-recipient-set")).toContainText("{A, RhD}");
+    await expect(panel.getByTestId("derivation-predicate")).toContainText("∅ ⊆ {A, RhD}");
+    await expect(outcome).toContainText("4. Outcome: Donation permitted");
+    await expect(outcome).toContainText("Substitution penalty (κ = 1): 2");
+    await expect(outcome).not.toContainText("Missing recipient antigens");
 
     expect(consoleErrors).toEqual([]);
   });

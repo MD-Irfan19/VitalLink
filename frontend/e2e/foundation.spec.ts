@@ -21,6 +21,14 @@ test.describe("Phase 8A.1 Foundation & Visual Identity Smoke Suite", () => {
       });
     });
 
+    await page.route("**/api/presets", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ core_version: "0.1.0", presets: [] }),
+      });
+    });
+
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
 
@@ -66,7 +74,9 @@ test.describe("Phase 8A.1 Foundation & Visual Identity Smoke Suite", () => {
       .getByRole("link", { name: /Scenario Lab/i })
       .click();
     await expect(page).toHaveURL(/\/lab$/);
-    await expect(page.getByRole("heading", { name: "Scenario Lab", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Scenario Lab & Network View", exact: true }),
+    ).toBeVisible();
 
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);

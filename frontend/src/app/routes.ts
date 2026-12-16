@@ -41,7 +41,7 @@ export const APP_ROUTES: readonly NavRouteSpec[] = [
     label: "Scenario Lab",
     shortLabel: "Lab",
     stage: "8C",
-    status: "planned",
+    status: "active",
     dataPath: "Live single-scenario solver (n <= 3)",
     plannedEndpoints: "GET /api/presets, POST /api/clear, POST /api/scenarios/generate",
     description:

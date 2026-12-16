@@ -63,17 +63,22 @@ export function DerivationPanel({ trace, onSelectPreset }: DerivationPanelProps)
             <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--vl-brand-crimson-text)]">
               Predicate-Logic Derivation Trace
             </div>
-            <CardTitle className="font-mono text-lg">
+            <CardTitle
+              data-testid="derivation-active-pair"
+              data-donor={trace.donor}
+              data-recipient={trace.recipient}
+              className="font-mono text-lg"
+            >
               {donorLabel} → {recipientLabel}
             </CardTitle>
           </div>
           {trace.compatible ? (
-            <Badge variant="success" size="md">
+            <Badge variant="success" size="md" data-testid="derivation-status-badge">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Compatible</span>
             </Badge>
           ) : (
-            <Badge variant="danger" size="md">
+            <Badge variant="danger" size="md" data-testid="derivation-status-badge">
               <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Incompatible</span>
             </Badge>
@@ -84,7 +89,10 @@ export function DerivationPanel({ trace, onSelectPreset }: DerivationPanelProps)
       <CardContent className="space-y-4 pt-4">
         {/* Step 1 & 2 */}
         <div className="space-y-3">
-          <div className="rounded-[var(--vl-radius-md)] border border-[var(--vl-border)] bg-[var(--vl-bg-subtle)]/50 p-3 space-y-1.5">
+          <div
+            data-testid="derivation-donor-set"
+            className="rounded-[var(--vl-radius-md)] border border-[var(--vl-border)] bg-[var(--vl-bg-subtle)]/50 p-3 space-y-1.5"
+          >
             <div className="flex items-center justify-between text-xs text-[var(--vl-ink-secondary)]">
               <span className="font-semibold text-[var(--vl-ink-primary)]">
                 1. Donor antigen set Ant({donorLabel})
@@ -97,7 +105,10 @@ export function DerivationPanel({ trace, onSelectPreset }: DerivationPanelProps)
             />
           </div>
 
-          <div className="rounded-[var(--vl-radius-md)] border border-[var(--vl-border)] bg-[var(--vl-bg-subtle)]/50 p-3 space-y-1.5">
+          <div
+            data-testid="derivation-recipient-set"
+            className="rounded-[var(--vl-radius-md)] border border-[var(--vl-border)] bg-[var(--vl-bg-subtle)]/50 p-3 space-y-1.5"
+          >
             <div className="flex items-center justify-between text-xs text-[var(--vl-ink-secondary)]">
               <span className="font-semibold text-[var(--vl-ink-primary)]">
                 2. Recipient antigen set Ant({recipientLabel})
@@ -109,7 +120,10 @@ export function DerivationPanel({ trace, onSelectPreset }: DerivationPanelProps)
         </div>
 
         {/* Step 3: Subset Inclusion Predicate */}
-        <div className="rounded-[var(--vl-radius-md)] border border-[var(--vl-border)] bg-[var(--vl-bg-surface)] p-3 space-y-1.5">
+        <div
+          data-testid="derivation-predicate"
+          className="rounded-[var(--vl-radius-md)] border border-[var(--vl-border)] bg-[var(--vl-bg-surface)] p-3 space-y-1.5"
+        >
           <div className="text-xs font-semibold text-[var(--vl-ink-primary)]">
             3. Subset inclusion predicate: Ant(g) ⊆ Ant(r)
           </div>
@@ -120,7 +134,10 @@ export function DerivationPanel({ trace, onSelectPreset }: DerivationPanelProps)
 
         {/* Step 4: Final explanation + Missing Antigens or Substitution Penalty */}
         {trace.compatible ? (
-          <div className="rounded-[var(--vl-radius-md)] border border-[var(--vl-success-border)] bg-[var(--vl-success-bg)] p-3.5 text-sm text-[var(--vl-success-fg)] space-y-1.5">
+          <div
+            data-testid="derivation-outcome"
+            className="rounded-[var(--vl-radius-md)] border border-[var(--vl-success-border)] bg-[var(--vl-success-bg)] p-3.5 text-sm text-[var(--vl-success-fg)] space-y-1.5"
+          >
             <div className="font-semibold">4. Outcome: Donation permitted</div>
             <p className="text-xs leading-relaxed">
               Every antigen carried by donor {donorLabel} is already present in recipient{" "}
@@ -136,7 +153,10 @@ export function DerivationPanel({ trace, onSelectPreset }: DerivationPanelProps)
             </div>
           </div>
         ) : (
-          <div className="rounded-[var(--vl-radius-md)] border border-[color-mix(in_srgb,var(--vl-brand-crimson)_35%,transparent)] bg-[var(--vl-bg-accent)] p-3.5 space-y-2">
+          <div
+            data-testid="derivation-outcome"
+            className="rounded-[var(--vl-radius-md)] border border-[color-mix(in_srgb,var(--vl-brand-crimson)_35%,transparent)] bg-[var(--vl-bg-accent)] p-3.5 space-y-2"
+          >
             <div className="text-sm font-semibold text-[var(--vl-brand-crimson-text)]">
               4. Outcome: Incompatible — Missing recipient antigens {missingSetText}
             </div>

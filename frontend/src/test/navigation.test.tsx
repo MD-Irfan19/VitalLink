@@ -9,12 +9,41 @@ import { AppRoutes } from "@/app/App";
 import { ThemeProvider } from "@/app/theme";
 
 function renderAppAt(initialEntries: string[]) {
-  const fetchSpy = vi.fn<typeof fetch>().mockResolvedValue(
-    new Response(JSON.stringify({ status: "ok", core_version: "0.1.0" }), {
+  const fetchSpy = vi.fn<typeof fetch>().mockImplementation(async (input) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+    if (url.includes("/api/compat")) {
+      return new Response(
+        JSON.stringify({
+          core_version: "0.1.0",
+          antigens: {
+            "O-": [],
+            "O+": ["RhD"],
+            "A-": ["A"],
+            "A+": ["A", "RhD"],
+            "B-": ["B"],
+            "B+": ["B", "RhD"],
+            "AB-": ["A", "B"],
+            "AB+": ["A", "B", "RhD"],
+          },
+          matrix: {},
+          derivations: [],
+          true_pair_count: 0,
+          theorems: [],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }
+    if (url.includes("/api/presets")) {
+      return new Response(JSON.stringify({ core_version: "0.1.0", presets: [] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    return new Response(JSON.stringify({ status: "ok", core_version: "0.1.0" }), {
       status: 200,
       headers: { "Content-Type": "application/json" },
-    }),
-  );
+    });
+  });
   vi.stubGlobal("fetch", fetchSpy);
 
   const qc = createVitalLinkQueryClient({ retryDelay: () => 5 });
@@ -47,8 +76,13 @@ describe("Application navigation and responsive mobile drawer", () => {
     ).toBeInTheDocument();
 
     await user.click(within(sidebarNav).getByRole("link", { name: /Scenario Lab/i }));
-    expect(screen.getByRole("heading", { name: "Scenario Lab" })).toBeInTheDocument();
-    expect(screen.getByText(/will be implemented in Phase 8C/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Scenario Lab & Network View" }),
+    ).toBeInTheDocument();
+
+    await user.click(within(sidebarNav).getByRole("link", { name: /Game Explorer/i }));
+    expect(screen.getByRole("heading", { name: "Game Explorer" })).toBeInTheDocument();
+    expect(screen.getByText(/will be implemented in Phase 8D/i)).toBeInTheDocument();
 
     await user.click(within(sidebarNav).getByRole("link", { name: /Methodology/i }));
     expect(screen.getByRole("heading", { name: "Methodology" })).toBeInTheDocument();
@@ -71,7 +105,9 @@ describe("Application navigation and responsive mobile drawer", () => {
 
     await user.click(within(drawer).getByRole("link", { name: /Scenario Lab/i }));
     expect(screen.queryByRole("dialog", { name: "Mobile navigation menu" })).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Scenario Lab" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Scenario Lab & Network View" }),
+    ).toBeInTheDocument();
 
     // Open mobile menu again and close via Escape.
     await user.click(screen.getByRole("button", { name: "Open navigation menu" }));
