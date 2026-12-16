@@ -20,6 +20,9 @@ htmlcov/
 frontend/node_modules/
 frontend/dist/
 frontend/.vite/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
 api-client/node_modules/
 playwright-report/
 test-results/

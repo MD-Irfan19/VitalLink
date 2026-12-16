@@ -75,3 +75,46 @@ jobs:
       - name: Type-check generated TypeScript contract definitions
         working-directory: api-client
         run: npm run typecheck
+
+  frontend-checks:
+    name: Frontend Lint, Typecheck, Build, Unit & E2E Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies reproducibly
+        working-directory: frontend
+        run: npm ci
+
+      - name: Lint frontend
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Type-check frontend
+        working-directory: frontend
+        run: npm run typecheck
+
+      - name: Build production frontend bundle
+        working-directory: frontend
+        run: npm run build
+
+      - name: Run Vitest unit & component suite
+        working-directory: frontend
+        run: npm run test:run
+
+      - name: Install Playwright Chromium browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright foundation smoke tests
+        working-directory: frontend
+        run: npm run test:e2e

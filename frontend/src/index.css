@@ -1,0 +1,134 @@
+@import "tailwindcss";
+@import "./design/tokens.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-canvas: var(--vl-bg-canvas);
+  --color-surface: var(--vl-bg-surface);
+  --color-elevated: var(--vl-bg-elevated);
+  --color-subtle: var(--vl-bg-subtle);
+  --color-rail: var(--vl-bg-rail);
+  --color-accent-tint: var(--vl-bg-accent);
+
+  --color-ink: var(--vl-ink-primary);
+  --color-ink-secondary: var(--vl-ink-secondary);
+  --color-ink-muted: var(--vl-ink-muted);
+
+  --color-brand-crimson: var(--vl-brand-crimson);
+  --color-brand-crimson-text: var(--vl-brand-crimson-text);
+  --color-brand-deep: var(--vl-brand-deep);
+  --color-brand-amber: var(--vl-brand-amber);
+
+  --color-border: var(--vl-border);
+  --color-border-strong: var(--vl-border-strong);
+  --color-divider: var(--vl-divider);
+
+  --color-success-bg: var(--vl-success-bg);
+  --color-success-border: var(--vl-success-border);
+  --color-success-fg: var(--vl-success-fg);
+
+  --color-warning-bg: var(--vl-warning-bg);
+  --color-warning-border: var(--vl-warning-border);
+  --color-warning-fg: var(--vl-warning-fg);
+
+  --color-danger-bg: var(--vl-danger-bg);
+  --color-danger-border: var(--vl-danger-border);
+  --color-danger-fg: var(--vl-danger-fg);
+
+  --color-info-bg: var(--vl-info-bg);
+  --color-info-border: var(--vl-info-border);
+  --color-info-fg: var(--vl-info-fg);
+
+  --font-sans: var(--vl-font-sans);
+  --font-mono: var(--vl-font-mono);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--vl-bg-canvas);
+    color: var(--vl-ink-primary);
+    font-family: var(--vl-font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.5;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--vl-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Scientific laminar erythrocyte drift for Overview Hero (GPU transforms only) */
+@keyframes vl-rbc-drift-a {
+  0% {
+    transform: translate3d(-44px, 12px, 0) rotate(-14deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.92;
+  }
+  50% {
+    transform: translate3d(175px, -16px, 0) rotate(6deg);
+    opacity: 0.92;
+  }
+  88% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(428px, 10px, 0) rotate(22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes vl-rbc-drift-b {
+  0% {
+    transform: translate3d(-48px, -10px, 0) rotate(10deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  52% {
+    transform: translate3d(185px, 18px, 0) rotate(-8deg);
+    opacity: 0.88;
+  }
+  88% {
+    opacity: 0.84;
+  }
+  100% {
+    transform: translate3d(430px, -12px, 0) rotate(-20deg);
+    opacity: 0;
+  }
+}
+
+.vl-rbc-motion-a {
+  animation: vl-rbc-drift-a var(--vl-rbc-duration, 22s) linear infinite;
+  animation-delay: var(--vl-rbc-delay, 0s);
+  will-change: transform, opacity;
+}
+
+.vl-rbc-motion-b {
+  animation: vl-rbc-drift-b var(--vl-rbc-duration, 26s) linear infinite;
+  animation-delay: var(--vl-rbc-delay, 0s);
+  will-change: transform, opacity;
+}
+
+[data-paused="true"] .vl-rbc-motion-a,
+[data-paused="true"] .vl-rbc-motion-b {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vl-rbc-motion-a,
+  .vl-rbc-motion-b {
+    animation: none !important;
+    will-change: auto;
+  }
+}
