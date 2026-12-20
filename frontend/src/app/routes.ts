@@ -65,7 +65,7 @@ export const APP_ROUTES: readonly NavRouteSpec[] = [
     label: "Results & Experiments",
     shortLabel: "Results",
     stage: "8E",
-    status: "planned",
+    status: "active",
     dataPath: "Static published bundle + offline API listing",
     plannedEndpoints: "GET /api/experiments, GET /api/experiments/{run_id}",
     description:

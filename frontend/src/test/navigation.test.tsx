@@ -81,6 +81,15 @@ function renderAppAt(initialEntries: string[]) {
         { status: 200, headers: { "Content-Type": "application/json" } },
       );
     }
+    if (url.includes("/api/experiments")) {
+      return new Response(
+        JSON.stringify({
+          core_version: "0.1.0",
+          runs: [],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }
     return new Response(JSON.stringify({ status: "ok", core_version: "0.1.0" }), {
       status: 200,
       headers: { "Content-Type": "application/json" },
@@ -126,8 +135,10 @@ describe("Application navigation and responsive mobile drawer", () => {
     expect(await screen.findByRole("heading", { name: "Game Explorer" })).toBeInTheDocument();
 
     await user.click(within(sidebarNav).getByRole("link", { name: /Results & Experiments/i }));
-    expect(screen.getByRole("heading", { name: "Results & Experiments" })).toBeInTheDocument();
-    expect(screen.getByText(/will be implemented in Phase 8E/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Results & Experiments" }, { timeout: 5000 }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText(/No published experiment runs found/i)).toBeInTheDocument();
 
     await user.click(within(sidebarNav).getByRole("link", { name: /Methodology/i }));
     expect(screen.getByRole("heading", { name: "Methodology" })).toBeInTheDocument();
