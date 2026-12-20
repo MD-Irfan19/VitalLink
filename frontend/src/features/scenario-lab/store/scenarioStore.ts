@@ -12,6 +12,15 @@ import { cloneClearRequest } from "../utils/scenarioPresentation";
 
 export type ScenarioEditorTab = "inventory" | "demand" | "reserve" | "costs";
 
+export interface GameHandoffNotice {
+  sourceSummary: string;
+  mechanism: ClearMechanismCode;
+  scenarioId: string;
+  scenarioName: string;
+  scenarioCount: number;
+  replacedExistingDraft: boolean;
+}
+
 export interface ScenarioLabState {
   presets: DemoPreset[];
   activePresetId: string | null;
@@ -20,10 +29,17 @@ export interface ScenarioLabState {
   activeEditorTab: ScenarioEditorTab;
   selectedHospitalId: string | null;
   selectedTransferKey: string | null;
+  gameHandoffNotice: GameHandoffNotice | null;
 
   hydratePresets: (presets: DemoPreset[]) => void;
   selectPreset: (presetId: string) => void;
   resetActivePreset: () => void;
+  loadFromGameProfile: (payload: {
+    request: ClearRequest;
+    sourceSummary: string;
+    scenarioCount: number;
+  }) => void;
+  dismissGameHandoffNotice: () => void;
   setMechanism: (mechanism: ClearMechanismCode) => void;
   setHospitalSharing: (hospitalId: string, level: SharingLevel) => void;
   setAllHospitalsSharing: (level: SharingLevel) => void;
@@ -49,6 +65,7 @@ const initialState = {
   activeEditorTab: "inventory" as ScenarioEditorTab,
   selectedHospitalId: null as string | null,
   selectedTransferKey: null as string | null,
+  gameHandoffNotice: null as GameHandoffNotice | null,
 };
 
 export const useScenarioStore = create<ScenarioLabState>((set, get) => ({
@@ -88,6 +105,7 @@ export const useScenarioStore = create<ScenarioLabState>((set, get) => ({
       draftConfig: cloned,
       selectedHospitalId: cloned.hospitals[0]?.id ?? null,
       selectedTransferKey: null,
+      gameHandoffNotice: null,
     });
   },
 
@@ -102,8 +120,31 @@ export const useScenarioStore = create<ScenarioLabState>((set, get) => ({
       draftConfig: cloned,
       selectedHospitalId: cloned.hospitals[0]?.id ?? null,
       selectedTransferKey: null,
+      gameHandoffNotice: null,
     });
   },
+
+  loadFromGameProfile: ({ request, sourceSummary, scenarioCount }) => {
+    const cloned = cloneClearRequest(request);
+    const hadExisting = get().draftConfig !== null;
+    set({
+      activePresetId: null,
+      isCustomEdited: true,
+      draftConfig: cloned,
+      selectedHospitalId: cloned.hospitals[0]?.id ?? null,
+      selectedTransferKey: null,
+      gameHandoffNotice: {
+        sourceSummary,
+        mechanism: cloned.mechanism,
+        scenarioId: cloned.scenario.id,
+        scenarioName: cloned.scenario.name || cloned.scenario.id,
+        scenarioCount,
+        replacedExistingDraft: hadExisting,
+      },
+    });
+  },
+
+  dismissGameHandoffNotice: () => set({ gameHandoffNotice: null }),
 
   setMechanism: (mechanism) => {
     set((state) => {

@@ -1,8 +1,9 @@
-import { ShieldAlert } from "lucide-react";
+import { Info, ShieldAlert, X } from "lucide-react";
 
 import {
   BackendWakingState,
   Badge,
+  Button,
   Card,
   CardContent,
   ErrorState,
@@ -29,9 +30,11 @@ export function ScenarioLabPage() {
   const activeEditorTab = useScenarioStore((s) => s.activeEditorTab);
   const selectedHospitalId = useScenarioStore((s) => s.selectedHospitalId);
   const selectedTransferKey = useScenarioStore((s) => s.selectedTransferKey);
+  const gameHandoffNotice = useScenarioStore((s) => s.gameHandoffNotice);
 
   const selectPreset = useScenarioStore((s) => s.selectPreset);
   const resetActivePreset = useScenarioStore((s) => s.resetActivePreset);
+  const dismissGameHandoffNotice = useScenarioStore((s) => s.dismissGameHandoffNotice);
   const setMechanism = useScenarioStore((s) => s.setMechanism);
   const setHospitalSharing = useScenarioStore((s) => s.setHospitalSharing);
   const setAllHospitalsSharing = useScenarioStore((s) => s.setAllHospitalsSharing);
@@ -100,6 +103,38 @@ export function ScenarioLabPage() {
             void presetsQuery.refetch();
           }}
         />
+      )}
+
+      {gameHandoffNotice && draftConfig && (
+        <div
+          role="status"
+          data-testid="game-handoff-banner"
+          className="flex flex-wrap items-start justify-between gap-3 rounded-[var(--vl-radius-md)] border border-[var(--vl-info-border)] bg-[var(--vl-info-bg)] px-4 py-3 text-xs text-[var(--vl-info-fg)]"
+        >
+          <div className="flex items-start gap-2.5">
+            <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <div className="space-y-0.5">
+              <p className="font-semibold">
+                Loaded strategy profile from Game Explorer ({gameHandoffNotice.mechanism} · scenario{" "}
+                <span className="font-mono">{gameHandoffNotice.scenarioId}</span>)
+              </p>
+              <p>
+                {gameHandoffNotice.sourceSummary}
+                {gameHandoffNotice.scenarioCount > 1 &&
+                  ` Single-scenario Lab clearing inspects realized scenario "${gameHandoffNotice.scenarioName}" (1 of ${gameHandoffNotice.scenarioCount} scenarios from the game ensemble), so single-scenario shortages differ from multi-scenario expected utilities.`}
+              </p>
+            </div>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={dismissGameHandoffNotice}
+            aria-label="Dismiss Game Explorer handoff notice"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </Button>
+        </div>
       )}
 
       {draftConfig && (

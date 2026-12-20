@@ -91,8 +91,10 @@ __all__ = [
     "PlayerDeviationsRecord",
     "PresetsResponse",
     "Probability",
+    "ProfileDeviationAlternativeRecord",
     "ProfileMetricsRecord",
     "ProfilePayoffRecord",
+    "ProfilePlayerBestResponseRecord",
     "PublishedBundle",
     "PunishmentProfileRecord",
     "PunishmentStatus",
@@ -432,6 +434,30 @@ class PlayerDeviationsRecord(StrictModel):
     alternatives: list[AlternativePayoffRecord]
 
 
+class ProfileDeviationAlternativeRecord(StrictModel):
+    """Backend-computed unilateral deviation outcome from a base strategic profile."""
+
+    strategy: ResponseSharingLevel
+    alternative_payoff: ResponseFiniteFloat
+    delta: ResponseFiniteFloat
+    is_profitable: bool
+    is_payoff_equivalent: bool
+
+
+class ProfilePlayerBestResponseRecord(StrictModel):
+    """Backend-computed best-response status and unilateral deviations for one hospital."""
+
+    hospital: NonEmptyId
+    strategy: ResponseSharingLevel
+    payoff: ResponseFiniteFloat
+    is_best_response: bool
+    is_strict_best_response: bool
+    has_profitable_deviation: bool
+    has_payoff_equivalent_alternative: bool
+    regret: ResponseNonNegativeFloat
+    alternatives: list[ProfileDeviationAlternativeRecord]
+
+
 class ProfilePayoffRecord(StrictModel):
     """Expected hospital payoffs and system social cost for one strategy profile."""
 
@@ -439,6 +465,7 @@ class ProfilePayoffRecord(StrictModel):
     profile_key: str
     payoffs: dict[NonEmptyId, ResponseFiniteFloat]
     expected_social_cost: ResponseNonNegativeFloat
+    best_responses: list[ProfilePlayerBestResponseRecord] = Field(default_factory=list)
 
 
 class EquilibriumRecord(StrictModel):

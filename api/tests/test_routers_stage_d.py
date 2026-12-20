@@ -36,6 +36,7 @@ from vitallink_core.game_theory.equilibrium import (
     PayoffTable,
     analyze_equilibria,
     check_weak_dominance,
+    evaluate_profile_best_responses,
     evaluate_strategic_game,
 )
 from vitallink_core.game_theory.repeated_game import repeated_game_report
@@ -354,6 +355,35 @@ def test_post_game_solve_matches_core_evaluation(mechanism: str) -> None:
     assert api_h1_dom.weakly_best_everywhere == h1_dom.weakly_best_everywhere
     assert len(api_h1_dom.counterexamples) == len(h1_dom.counterexamples)
 
+    core_brs = evaluate_profile_best_responses(core_eval.payoff_table, tol=Decimal("0"))
+    assert len(parsed.payoff_table) == len(core_brs)
+    for prof_rec, (core_prof, expected_player_brs) in zip(
+        parsed.payoff_table, core_brs.items(), strict=True
+    ):
+        assert prof_rec.profile == [float(v) for v in core_prof]
+        assert len(prof_rec.best_responses) == len(parsed.players)
+        for api_br, core_br in zip(prof_rec.best_responses, expected_player_brs, strict=True):
+            assert api_br.hospital == core_br.player
+            assert api_br.strategy == float(core_br.strategy)
+            assert api_br.payoff == pytest.approx(float(core_br.payoff))
+            assert api_br.is_best_response is core_br.is_best_response
+            assert api_br.is_strict_best_response is core_br.is_strict_best_response
+            assert api_br.has_profitable_deviation is core_br.has_profitable_deviation
+            assert (
+                api_br.has_payoff_equivalent_alternative
+                is core_br.has_payoff_equivalent_alternative
+            )
+            assert api_br.regret == pytest.approx(float(core_br.regret))
+            assert len(api_br.alternatives) == len(core_br.alternatives)
+            for api_alt, core_alt in zip(api_br.alternatives, core_br.alternatives, strict=True):
+                assert api_alt.strategy == float(core_alt.strategy)
+                assert api_alt.alternative_payoff == pytest.approx(
+                    float(core_alt.alternative_payoff)
+                )
+                assert api_alt.delta == pytest.approx(float(core_alt.delta))
+                assert api_alt.is_profitable is core_alt.is_profitable
+                assert api_alt.is_payoff_equivalent is core_alt.is_payoff_equivalent
+
 
 def test_post_game_solve_forwards_hospital_weights_without_altering_social_cost() -> None:
     client = TestClient(app)
@@ -414,6 +444,14 @@ def test_post_game_solve_forwards_hospital_weights_without_altering_social_cost(
     direct_eval = evaluate_strategic_game(
         state, sc_set, OpenAccess(), sys_w, hospital_weights=hw_map
     )
+    direct_brs = evaluate_profile_best_responses(direct_eval.payoff_table)
+    for prof_rec, core_brs in zip(het_resp.payoff_table, direct_brs.values(), strict=True):
+        assert [b.payoff for b in prof_rec.best_responses] == pytest.approx(
+            [float(c.payoff) for c in core_brs]
+        )
+        assert [b.regret for b in prof_rec.best_responses] == pytest.approx(
+            [float(c.regret) for c in core_brs]
+        )
     direct_eq = analyze_equilibria(direct_eval.payoff_table)
     assert het_resp.equilibrium_count == len(direct_eq.equilibria)
     assert het_resp.payoff_table[0].payoffs["H1"] == pytest.approx(
@@ -792,6 +830,35 @@ def test_post_game_solve_no_pure_equilibrium_epsilon_fallback() -> None:
     assert parsed.efficiency.has_pure_equilibrium is False
     assert parsed.efficiency.metric_kind == "epsilon_fallback_ratio"
     assert parsed.headline_profile == parsed.epsilon_fallback.profile
+    assert all(len(r.best_responses) == len(parsed.players) for r in parsed.payoff_table)
+
+
+def test_post_game_solve_best_responses_respect_positive_tolerance() -> None:
+    client = TestClient(app)
+    payload_zero = _two_hospital_game_payload(mechanism="M1")
+    payload_tol = {**_two_hospital_game_payload(mechanism="M1"), "tol": 10000.0}
+
+    resp_zero = GameSolveResponse.model_validate(
+        client.post("/api/game/solve", json=payload_zero).json()
+    )
+    resp_tol = GameSolveResponse.model_validate(
+        client.post("/api/game/solve", json=payload_tol).json()
+    )
+
+    # Verify tol > 0 suppresses profitability for bounded payoff gains and marks equivalents weak.
+    assert any(
+        any(not br.is_best_response for br in row.best_responses) for row in resp_zero.payoff_table
+    )
+    for row in resp_tol.payoff_table:
+        assert len(row.best_responses) == 2
+        for br in row.best_responses:
+            assert br.is_best_response is True
+            assert br.is_strict_best_response is False
+            assert br.has_profitable_deviation is False
+            assert br.has_payoff_equivalent_alternative is True
+            assert all(
+                not alt.is_profitable and alt.is_payoff_equivalent for alt in br.alternatives
+            )
 
 
 def test_post_repeated_boundary_no_ne_and_asymmetric_social_optimum_sucker() -> None:

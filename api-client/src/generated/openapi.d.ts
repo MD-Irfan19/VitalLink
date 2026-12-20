@@ -832,6 +832,22 @@ export interface components {
             presets: components["schemas"]["DemoPreset"][];
         };
         /**
+         * ProfileDeviationAlternativeRecord
+         * @description Backend-computed unilateral deviation outcome from a base strategic profile.
+         */
+        ProfileDeviationAlternativeRecord: {
+            /** Alternative Payoff */
+            alternative_payoff: number;
+            /** Delta */
+            delta: number;
+            /** Is Payoff Equivalent */
+            is_payoff_equivalent: boolean;
+            /** Is Profitable */
+            is_profitable: boolean;
+            /** Strategy */
+            strategy: number;
+        };
+        /**
          * ProfileMetricsRecord
          * @description Expected §9 metrics for a fixed profile and mechanism.
          */
@@ -858,6 +874,8 @@ export interface components {
          * @description Expected hospital payoffs and system social cost for one strategy profile.
          */
         ProfilePayoffRecord: {
+            /** Best Responses */
+            best_responses?: components["schemas"]["ProfilePlayerBestResponseRecord"][];
             /** Expected Social Cost */
             expected_social_cost: number;
             /** Payoffs */
@@ -868,6 +886,30 @@ export interface components {
             profile: number[];
             /** Profile Key */
             profile_key: string;
+        };
+        /**
+         * ProfilePlayerBestResponseRecord
+         * @description Backend-computed best-response status and unilateral deviations for one hospital.
+         */
+        ProfilePlayerBestResponseRecord: {
+            /** Alternatives */
+            alternatives: components["schemas"]["ProfileDeviationAlternativeRecord"][];
+            /** Has Payoff Equivalent Alternative */
+            has_payoff_equivalent_alternative: boolean;
+            /** Has Profitable Deviation */
+            has_profitable_deviation: boolean;
+            /** Hospital */
+            hospital: string;
+            /** Is Best Response */
+            is_best_response: boolean;
+            /** Is Strict Best Response */
+            is_strict_best_response: boolean;
+            /** Payoff */
+            payoff: number;
+            /** Regret */
+            regret: number;
+            /** Strategy */
+            strategy: number;
         };
         /**
          * PublishedBundle

@@ -53,7 +53,7 @@ export const APP_ROUTES: readonly NavRouteSpec[] = [
     label: "Game Explorer",
     shortLabel: "Game",
     stage: "8D",
-    status: "planned",
+    status: "active",
     dataPath: "Live strategic game solver (n <= 3, |Omega| <= 10)",
     plannedEndpoints: "POST /api/game/solve, POST /api/repeated",
     description:

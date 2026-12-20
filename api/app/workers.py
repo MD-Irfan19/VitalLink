@@ -43,8 +43,10 @@ from app.schemas import (
     LocalSubRecord,
     PlayerDeviationsRecord,
     PresetsResponse,
+    ProfileDeviationAlternativeRecord,
     ProfileMetricsRecord,
     ProfilePayoffRecord,
+    ProfilePlayerBestResponseRecord,
     PublishedBundle,
     PunishmentProfileRecord,
     RegretRecord,
@@ -79,6 +81,7 @@ from vitallink_core.game_theory.equilibrium import (
     RegretResult,
     analyze_equilibria,
     check_weak_dominance,
+    evaluate_profile_best_responses,
     evaluate_strategic_game,
 )
 from vitallink_core.game_theory.future_exposure import FutureExposureCache
@@ -673,12 +676,40 @@ def game_solve_worker(request: GameSolveRequest) -> GameSolveResponse:
     ) = _solve_strategic_core(request)
 
     players = mech_eval.payoff_table.players
+    tol_dec = Decimal(str(request.tol))
+    profile_best_responses = evaluate_profile_best_responses(
+        mech_eval.payoff_table,
+        tol=tol_dec,
+    )
     payoff_records = [
         ProfilePayoffRecord(
             profile=_profile_to_floats(prof),
             profile_key=_format_profile_key(prof),
             payoffs=_profile_to_payoffs_dict(players, mech_eval.payoff_table.payoff_vector(prof)),
             expected_social_cost=float(mech_social_costs[prof].total_expected_cost),
+            best_responses=[
+                ProfilePlayerBestResponseRecord(
+                    hospital=br.player,
+                    strategy=float(br.strategy),
+                    payoff=float(br.payoff),
+                    is_best_response=br.is_best_response,
+                    is_strict_best_response=br.is_strict_best_response,
+                    has_profitable_deviation=br.has_profitable_deviation,
+                    has_payoff_equivalent_alternative=br.has_payoff_equivalent_alternative,
+                    regret=float(br.regret),
+                    alternatives=[
+                        ProfileDeviationAlternativeRecord(
+                            strategy=float(opt.strategy),
+                            alternative_payoff=float(opt.alternative_payoff),
+                            delta=float(opt.delta),
+                            is_profitable=opt.is_profitable,
+                            is_payoff_equivalent=opt.is_payoff_equivalent,
+                        )
+                        for opt in br.alternatives
+                    ],
+                )
+                for br in profile_best_responses[prof]
+            ],
         )
         for prof in mech_eval.payoff_table.profiles()
     ]
@@ -704,7 +735,6 @@ def game_solve_worker(request: GameSolveRequest) -> GameSolveResponse:
         for eq in eq_analysis.equilibria
     ]
 
-    tol_dec = Decimal(str(request.tol))
     weak_dom_records: list[WeakDominanceRecord] = []
     if 0.0 in request.sharing_levels:
         for player in state.hospitals:

@@ -39,6 +39,48 @@ function renderAppAt(initialEntries: string[]) {
         headers: { "Content-Type": "application/json" },
       });
     }
+    if (url.includes("/api/game/solve")) {
+      const m = {
+        total_demand: 0,
+        unmet_demand: 0,
+        demand_fulfillment_rate: 100,
+        transport_cost: 0,
+        substitution_cost: 0,
+        retained_inventory: 0,
+        future_exposure: 0,
+        social_cost: 0,
+      };
+      return new Response(
+        JSON.stringify({
+          core_version: "0.1.0",
+          mechanism: "M1",
+          players: ["H1", "H2", "H3"],
+          sharing_levels: [0, 0.5, 1],
+          payoff_table: [],
+          equilibrium_count: 0,
+          strict_equilibrium_count: 0,
+          weak_equilibrium_count: 0,
+          equilibria: [],
+          weak_dominance_zero: [],
+          efficiency: {
+            has_pure_equilibrium: false,
+            metric_kind: "epsilon_fallback_absolute_gap",
+            social_optimum_profile: [0, 0, 0],
+            social_optimum_cost: 0,
+          },
+          m3_pool_profile: [1, 1, 1],
+          m3_pool_cost: 0,
+          m3_opt_profile: [0, 0, 0],
+          m3_opt_cost: 0,
+          headline_profile: [0, 0, 0],
+          headline_metrics: m,
+          m0_metrics: m,
+          m3_pool_metrics: m,
+          m3_opt_metrics: m,
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }
     return new Response(JSON.stringify({ status: "ok", core_version: "0.1.0" }), {
       status: 200,
       headers: { "Content-Type": "application/json" },
@@ -81,8 +123,11 @@ describe("Application navigation and responsive mobile drawer", () => {
     ).toBeInTheDocument();
 
     await user.click(within(sidebarNav).getByRole("link", { name: /Game Explorer/i }));
-    expect(screen.getByRole("heading", { name: "Game Explorer" })).toBeInTheDocument();
-    expect(screen.getByText(/will be implemented in Phase 8D/i)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Game Explorer" })).toBeInTheDocument();
+
+    await user.click(within(sidebarNav).getByRole("link", { name: /Results & Experiments/i }));
+    expect(screen.getByRole("heading", { name: "Results & Experiments" })).toBeInTheDocument();
+    expect(screen.getByText(/will be implemented in Phase 8E/i)).toBeInTheDocument();
 
     await user.click(within(sidebarNav).getByRole("link", { name: /Methodology/i }));
     expect(screen.getByRole("heading", { name: "Methodology" })).toBeInTheDocument();
@@ -95,7 +140,7 @@ describe("Application navigation and responsive mobile drawer", () => {
     const user = userEvent.setup();
     renderAppAt(["/game"]);
 
-    expect(screen.getByRole("heading", { name: "Game Explorer" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Game Explorer" })).toBeInTheDocument();
 
     const openBtn = screen.getByRole("button", { name: "Open navigation menu" });
     await user.click(openBtn);

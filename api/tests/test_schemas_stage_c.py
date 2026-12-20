@@ -44,8 +44,10 @@ from app.schemas import (
     LocalSubRecord,
     PlayerDeviationsRecord,
     PresetsResponse,
+    ProfileDeviationAlternativeRecord,
     ProfileMetricsRecord,
     ProfilePayoffRecord,
+    ProfilePlayerBestResponseRecord,
     PublishedBundle,
     PunishmentProfileRecord,
     RegretRecord,
@@ -416,7 +418,61 @@ def test_weak_dominance_and_game_solve_response_decimal_serialization() -> None:
     )
     game_json = json.loads(game_resp.model_dump_json())
     assert game_json["payoff_table"][0]["payoffs"]["A"] == -12.5
+    assert game_json["payoff_table"][0]["best_responses"] == []
     assert game_json["equilibria"] == []
+
+    br_profile = ProfilePayoffRecord(
+        profile=[Decimal("0"), Decimal("0")],  # type: ignore[list-item]
+        profile_key="0,0",
+        payoffs={"A": Decimal("-12.5"), "B": Decimal("-3.0")},  # type: ignore[dict-item]
+        expected_social_cost=Decimal("0"),  # type: ignore[arg-type]
+        best_responses=[
+            ProfilePlayerBestResponseRecord(
+                hospital="A",
+                strategy=Decimal("0"),  # type: ignore[arg-type]
+                payoff=Decimal("-12.5"),  # type: ignore[arg-type]
+                is_best_response=False,
+                is_strict_best_response=False,
+                has_profitable_deviation=True,
+                has_payoff_equivalent_alternative=False,
+                regret=Decimal("2.5"),  # type: ignore[arg-type]
+                alternatives=[
+                    ProfileDeviationAlternativeRecord(
+                        strategy=Decimal("1"),  # type: ignore[arg-type]
+                        alternative_payoff=Decimal("-10.0"),  # type: ignore[arg-type]
+                        delta=Decimal("2.5"),  # type: ignore[arg-type]
+                        is_profitable=True,
+                        is_payoff_equivalent=False,
+                    )
+                ],
+            )
+        ],
+    )
+    br_json = json.loads(br_profile.model_dump_json())
+    assert br_json["best_responses"][0]["regret"] == 2.5
+    assert br_json["best_responses"][0]["alternatives"][0]["alternative_payoff"] == -10.0
+    assert br_json["best_responses"][0]["alternatives"][0]["is_profitable"] is True
+    with pytest.raises(ValidationError):
+        ProfileDeviationAlternativeRecord(
+            strategy=1.0,
+            alternative_payoff=-10.0,
+            delta=2.5,
+            is_profitable=True,
+            is_payoff_equivalent=False,
+            extra_field="rejected",  # type: ignore[call-arg]
+        )
+    with pytest.raises(ValidationError):
+        ProfilePlayerBestResponseRecord(
+            hospital="A",
+            strategy=0.0,
+            payoff=-12.5,
+            is_best_response=True,
+            is_strict_best_response=True,
+            has_profitable_deviation=False,
+            has_payoff_equivalent_alternative=False,
+            regret=-0.1,
+            alternatives=[],
+        )
 
     eq_rec = EquilibriumRecord(
         profile=[Decimal("0"), Decimal("0")],  # type: ignore[list-item]

@@ -17,6 +17,9 @@ const LogicExplorerPage = lazy(
 const ScenarioLabPage = lazy(
   () => import("@/features/scenario-lab/ScenarioLabPage"),
 );
+const GameExplorerPage = lazy(
+  () => import("@/features/game-explorer/GameExplorerPage"),
+);
 
 export interface AppProvidersProps {
   queryClient?: QueryClient;
@@ -25,7 +28,7 @@ export interface AppProvidersProps {
 
 export function AppRoutes() {
   const plannedRoutes = APP_ROUTES.filter(
-    (r) => r.id !== "overview" && r.id !== "logic" && r.id !== "lab",
+    (r) => r.id !== "overview" && r.id !== "logic" && r.id !== "lab" && r.id !== "game",
   );
 
   return (
@@ -43,6 +46,7 @@ export function AppRoutes() {
           <Route path="/" element={<OverviewPage />} />
           <Route path="/logic" element={<LogicExplorerPage />} />
           <Route path="/lab" element={<ScenarioLabPage />} />
+          <Route path="/game" element={<GameExplorerPage />} />
           {plannedRoutes.map((route) => (
             <Route
               key={route.id}

@@ -171,6 +171,32 @@ class Equilibrium:
 
 
 @dataclass(frozen=True)
+class UnilateralDeviationOption:
+    """One unilateral alternative strategy for a player from a given base profile."""
+
+    strategy: Decimal
+    alternative_payoff: Decimal
+    delta: Decimal
+    is_profitable: bool
+    is_payoff_equivalent: bool
+
+
+@dataclass(frozen=True)
+class PlayerBestResponse:
+    """Authoritative best-response and unilateral deviation record for one player."""
+
+    player: str
+    strategy: Decimal
+    payoff: Decimal
+    is_best_response: bool
+    is_strict_best_response: bool
+    has_profitable_deviation: bool
+    has_payoff_equivalent_alternative: bool
+    regret: Decimal
+    alternatives: tuple[UnilateralDeviationOption, ...]
+
+
+@dataclass(frozen=True)
 class RegretResult:
     """Minimum-maximum-regret epsilon-equilibrium fallback result."""
 
@@ -288,15 +314,130 @@ def build_payoff_table(
     ).payoff_table
 
 
+def _validate_tol(tol: Decimal | int | float) -> Decimal:
+    tol_dec = _to_finite_decimal(tol, "tol")
+    if tol_dec < Decimal("0"):
+        raise ValueError(f"tol must be non-negative; got {tol!r}.")
+    return tol_dec
+
+
+def _evaluate_player_deviations(
+    payoff_table: PayoffTable,
+    profile: StrategyTuple,
+    base_payoffs: tuple[Decimal, ...],
+    player_idx: int,
+    tol_dec: Decimal,
+    *,
+    stop_on_profitable: bool = False,
+) -> tuple[PlayerBestResponse, bool]:
+    """Evaluate unilateral deviations for one player at ``profile``.
+
+    Returns ``(player_best_response, completed_full_scan)``. When
+    ``stop_on_profitable`` is True and a deviation exceeds ``tol_dec``, scanning
+    terminates early and ``completed_full_scan`` is False.
+    """
+    player = payoff_table.players[player_idx]
+    current_strategy = profile[player_idx]
+    u_base = base_payoffs[player_idx]
+    alternatives: list[UnilateralDeviationOption] = []
+    has_profitable = False
+    has_equivalent = False
+    max_gain = Decimal("0")
+
+    for alt in payoff_table.strategy_sets[player_idx]:
+        if alt == current_strategy:
+            continue
+        dev_profile = (*profile[:player_idx], alt, *profile[player_idx + 1 :])
+        u_dev = payoff_table.payoff_vector(dev_profile)[player_idx]
+        delta = u_dev - u_base
+        is_profitable = delta > tol_dec
+        is_payoff_equivalent = abs(delta) <= tol_dec
+
+        if delta > max_gain:
+            max_gain = delta
+        if is_profitable:
+            has_profitable = True
+        if is_payoff_equivalent:
+            has_equivalent = True
+
+        alternatives.append(
+            UnilateralDeviationOption(
+                strategy=alt,
+                alternative_payoff=u_dev,
+                delta=delta,
+                is_profitable=is_profitable,
+                is_payoff_equivalent=is_payoff_equivalent,
+            )
+        )
+        if stop_on_profitable and is_profitable:
+            return (
+                PlayerBestResponse(
+                    player=player,
+                    strategy=current_strategy,
+                    payoff=u_base,
+                    is_best_response=False,
+                    is_strict_best_response=False,
+                    has_profitable_deviation=True,
+                    has_payoff_equivalent_alternative=has_equivalent,
+                    regret=max_gain,
+                    alternatives=tuple(alternatives),
+                ),
+                False,
+            )
+
+    is_best_response = not has_profitable
+    is_strict_best_response = is_best_response and not has_equivalent
+    return (
+        PlayerBestResponse(
+            player=player,
+            strategy=current_strategy,
+            payoff=u_base,
+            is_best_response=is_best_response,
+            is_strict_best_response=is_strict_best_response,
+            has_profitable_deviation=has_profitable,
+            has_payoff_equivalent_alternative=has_equivalent,
+            regret=max_gain,
+            alternatives=tuple(alternatives),
+        ),
+        True,
+    )
+
+
+def evaluate_profile_best_responses(
+    payoff_table: PayoffTable,
+    *,
+    tol: Decimal = Decimal("0"),
+) -> dict[StrategyTuple, tuple[PlayerBestResponse, ...]]:
+    """Evaluate unilateral best-response status and deviations for every profile and player."""
+    tol_dec = _validate_tol(tol)
+    results: dict[StrategyTuple, tuple[PlayerBestResponse, ...]] = {}
+    player_count = len(payoff_table.players)
+
+    for profile in payoff_table.profiles():
+        base_payoffs = payoff_table.payoff_vector(profile)
+        player_records = tuple(
+            _evaluate_player_deviations(
+                payoff_table,
+                profile,
+                base_payoffs,
+                idx,
+                tol_dec,
+                stop_on_profitable=False,
+            )[0]
+            for idx in range(player_count)
+        )
+        results[profile] = player_records
+
+    return results
+
+
 def find_pure_nash(
     payoff_table: PayoffTable,
     *,
     tol: Decimal = Decimal("0"),
 ) -> tuple[Equilibrium, ...]:
     """Find all pure-strategy Nash equilibria and classify each as strict or weak."""
-    tol_dec = _to_finite_decimal(tol, "tol")
-    if tol_dec < Decimal("0"):
-        raise ValueError(f"tol must be non-negative; got {tol!r}.")
+    tol_dec = _validate_tol(tol)
 
     equilibria: list[Equilibrium] = []
     players = payoff_table.players
@@ -308,23 +449,20 @@ def find_pure_nash(
         deviations: dict[str, dict[Decimal, Decimal]] = {}
 
         for idx, player in enumerate(players):
-            u_base = base_payoffs[idx]
-            player_devs: dict[Decimal, Decimal] = {}
-            for alt in payoff_table.strategy_sets[idx]:
-                if alt == profile[idx]:
-                    continue
-                dev_profile = (*profile[:idx], alt, *profile[idx + 1 :])
-                u_dev = payoff_table.payoff_vector(dev_profile)[idx]
-                delta = u_dev - u_base
-                player_devs[alt] = delta
-                if delta > tol_dec:
-                    is_equilibrium = False
-                    break
-                if delta >= -tol_dec:
-                    is_strict = False
-            if not is_equilibrium:
+            player_br, completed = _evaluate_player_deviations(
+                payoff_table,
+                profile,
+                base_payoffs,
+                idx,
+                tol_dec,
+                stop_on_profitable=True,
+            )
+            if not completed or not player_br.is_best_response:
+                is_equilibrium = False
                 break
-            deviations[player] = player_devs
+            if not player_br.is_strict_best_response:
+                is_strict = False
+            deviations[player] = {opt.strategy: opt.delta for opt in player_br.alternatives}
 
         if is_equilibrium:
             equilibria.append(

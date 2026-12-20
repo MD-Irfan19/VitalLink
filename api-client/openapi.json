@@ -1904,6 +1904,41 @@
         "title": "PresetsResponse",
         "type": "object"
       },
+      "ProfileDeviationAlternativeRecord": {
+        "additionalProperties": false,
+        "description": "Backend-computed unilateral deviation outcome from a base strategic profile.",
+        "properties": {
+          "alternative_payoff": {
+            "title": "Alternative Payoff",
+            "type": "number"
+          },
+          "delta": {
+            "title": "Delta",
+            "type": "number"
+          },
+          "is_payoff_equivalent": {
+            "title": "Is Payoff Equivalent",
+            "type": "boolean"
+          },
+          "is_profitable": {
+            "title": "Is Profitable",
+            "type": "boolean"
+          },
+          "strategy": {
+            "title": "Strategy",
+            "type": "number"
+          }
+        },
+        "required": [
+          "strategy",
+          "alternative_payoff",
+          "delta",
+          "is_profitable",
+          "is_payoff_equivalent"
+        ],
+        "title": "ProfileDeviationAlternativeRecord",
+        "type": "object"
+      },
       "ProfileMetricsRecord": {
         "additionalProperties": false,
         "description": "Expected \u00a79 metrics for a fixed profile and mechanism.",
@@ -1958,6 +1993,13 @@
         "additionalProperties": false,
         "description": "Expected hospital payoffs and system social cost for one strategy profile.",
         "properties": {
+          "best_responses": {
+            "items": {
+              "$ref": "#/components/schemas/ProfilePlayerBestResponseRecord"
+            },
+            "title": "Best Responses",
+            "type": "array"
+          },
           "expected_social_cost": {
             "title": "Expected Social Cost",
             "type": "number"
@@ -1991,6 +2033,65 @@
           "expected_social_cost"
         ],
         "title": "ProfilePayoffRecord",
+        "type": "object"
+      },
+      "ProfilePlayerBestResponseRecord": {
+        "additionalProperties": false,
+        "description": "Backend-computed best-response status and unilateral deviations for one hospital.",
+        "properties": {
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileDeviationAlternativeRecord"
+            },
+            "title": "Alternatives",
+            "type": "array"
+          },
+          "has_payoff_equivalent_alternative": {
+            "title": "Has Payoff Equivalent Alternative",
+            "type": "boolean"
+          },
+          "has_profitable_deviation": {
+            "title": "Has Profitable Deviation",
+            "type": "boolean"
+          },
+          "hospital": {
+            "minLength": 1,
+            "title": "Hospital",
+            "type": "string"
+          },
+          "is_best_response": {
+            "title": "Is Best Response",
+            "type": "boolean"
+          },
+          "is_strict_best_response": {
+            "title": "Is Strict Best Response",
+            "type": "boolean"
+          },
+          "payoff": {
+            "title": "Payoff",
+            "type": "number"
+          },
+          "regret": {
+            "title": "Regret",
+            "type": "number"
+          },
+          "strategy": {
+            "title": "Strategy",
+            "type": "number"
+          }
+        },
+        "required": [
+          "hospital",
+          "strategy",
+          "payoff",
+          "is_best_response",
+          "is_strict_best_response",
+          "has_profitable_deviation",
+          "has_payoff_equivalent_alternative",
+          "regret",
+          "alternatives"
+        ],
+        "title": "ProfilePlayerBestResponseRecord",
         "type": "object"
       },
       "PublishedBundle": {

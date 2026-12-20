@@ -19,10 +19,16 @@ export function ScenarioPresetSelector({
   onResetPreset,
 }: ScenarioPresetSelectorProps) {
   const activePreset = presets.find((p) => p.id === activePresetId);
-  const options = presets.map((preset) => ({
-    value: preset.id,
-    label: preset.name,
-  }));
+  const selectValue = activePresetId ?? (presets.length > 0 ? "__custom_game__" : "");
+  const options = [
+    ...(activePresetId === null
+      ? [{ value: "__custom_game__", label: "Imported from Game Explorer (Custom)" }]
+      : []),
+    ...presets.map((preset) => ({
+      value: preset.id,
+      label: preset.name,
+    })),
+  ];
 
   return (
     <div className="flex flex-col gap-2">
@@ -46,10 +52,14 @@ export function ScenarioPresetSelector({
           <Select
             label="Loaded benchmark preset"
             aria-label="Scenario preset"
-            value={activePresetId ?? presets[0]?.id ?? ""}
+            value={selectValue}
             options={options}
-            disabled={presets.length === 0}
-            onChange={(e) => onSelectPreset(e.target.value)}
+            disabled={presets.length === 0 && activePresetId !== null}
+            onChange={(e) => {
+              if (e.target.value !== "__custom_game__") {
+                onSelectPreset(e.target.value);
+              }
+            }}
             data-testid="preset-selector"
           />
         </div>
