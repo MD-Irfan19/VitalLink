@@ -24,7 +24,7 @@
 11. [Frontend design brief](#11-frontend-design-brief)
 12. [Phase plan overview](#12-phase-plan-overview)
 13. [Standard final-response report format](#13-standard-final-response-report-format)
-14. [Phase 0 to Phase 9 (detailed)](#14-detailed-phases)
+14. [Phase 0 to Phase 8 (detailed)](#14-detailed-phases)
 15. [Deployment](#15-deployment)
 16. [Global do-NOT-implement list](#16-global-do-not-implement-list)
 17. [Definition of done](#17-definition-of-done)
@@ -1037,46 +1037,6 @@ Every phase has: goal, deliverables, tasks, tests, completion condition, do-NOT 
 **Regression checks (all of Phase 8):** Phases 0 to 7 suites green; generated types up to date.
 
 **Report additions (per sub-phase):** screenshots (light and dark), Lighthouse scores for 8F, list of components, bundle size.
-
----
-
-### Phase 9: Integration, deployment and portfolio packaging
-
-**Goal:** a clean clone runs end to end, the site is live, and the project tells its story.
-
-**Deliverables**
-- Deployed frontend and API (see §15).
-- README with one-command setup, architecture diagram and results summary.
-- Reviewer demo script.
-- Case-study write-up for the portfolio.
-
-**Tasks**
-1. Clean-clone test: follow the README from scratch on a fresh environment.
-2. Deploy the static frontend with the published bundle; deploy the API; set CORS; confirm the cold-start state.
-3. Reviewer demo script (live): the surge scenario, change one hospital's strategy, rerun the game, compare mechanisms, show the repeated-game threshold.
-4. Write the case study: problem, models, the Prisoner's Dilemma finding (or whatever the results show), what failed, what you would extend.
-5. Final consistency pass: every number quoted in the README and case study traces to a published artifact.
-
-**Tests:** full CI green; Playwright smoke tests against the deployed URL; link checker on the README and site.
-
-**Completion condition:** a reviewer can open the URL, run the demo script, and every claim is backed by an artifact.
-
-**Do NOT implement**
-- New models, mechanisms or analyses.
-- Authentication or user accounts.
-- Analytics and tracking beyond privacy-friendly basics, if any.
-- Real hospital data of any kind.
-
-**Manual verification checklist**
-- [ ] Fresh clone to running demo in the time the README claims.
-- [ ] Deployed site works on a phone.
-- [ ] Every statistic in the README appears in a published artifact.
-- [ ] The clinical-boundary and synthetic-data statements are visible on the site and in the README.
-- [ ] The repository contains no secrets and no large raw result files that should be ignored.
-
-**Regression checks:** all earlier suites green on the deployed commit.
-
-**Report additions:** live URLs, clean-clone timing, final test counts, results summary.
 
 ---
 
