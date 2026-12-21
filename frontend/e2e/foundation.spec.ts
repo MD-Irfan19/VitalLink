@@ -36,7 +36,9 @@ test.describe("Phase 8A.1 Foundation & Visual Identity Smoke Suite", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
     await expect(
-      page.getByRole("heading", { name: "Strategic Inter-Hospital Blood Inventory Sharing" }),
+      page.getByRole("heading", {
+        name: "When hospitals share blood inventory, cooperation becomes an optimization problem.",
+      }),
     ).toBeVisible();
 
     const rbcFigure = page.getByTestId("rbc-hero-animation");

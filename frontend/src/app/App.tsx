@@ -5,9 +5,8 @@ import { BrowserRouter, Link, Route, Routes } from "react-router";
 import { createVitalLinkQueryClient } from "@/api/queries";
 import { Button, Card, CardContent, EmptyState, LoadingIndicator } from "@/design/primitives";
 import { OverviewPage } from "@/features/overview/OverviewPage";
-import { PlannedRoutePage } from "@/features/placeholders/PlannedRoutePage";
 import { AppShell } from "./AppShell";
-import { APP_ROUTES } from "./routes";
+import { RouteMetadataSync } from "./metadata";
 import { ThemeProvider } from "./theme";
 import type { ThemeMode } from "./themeContext";
 
@@ -23,6 +22,9 @@ const GameExplorerPage = lazy(
 const ResultsPage = lazy(
   () => import("@/features/results/ResultsPage"),
 );
+const MethodologyPage = lazy(
+  () => import("@/features/methodology/MethodologyPage"),
+);
 
 export interface AppProvidersProps {
   queryClient?: QueryClient;
@@ -30,17 +32,9 @@ export interface AppProvidersProps {
 }
 
 export function AppRoutes() {
-  const plannedRoutes = APP_ROUTES.filter(
-    (r) =>
-      r.id !== "overview" &&
-      r.id !== "logic" &&
-      r.id !== "lab" &&
-      r.id !== "game" &&
-      r.id !== "results",
-  );
-
   return (
     <AppShell>
+      <RouteMetadataSync />
       <Suspense
         fallback={
           <Card>
@@ -56,13 +50,7 @@ export function AppRoutes() {
           <Route path="/lab" element={<ScenarioLabPage />} />
           <Route path="/game" element={<GameExplorerPage />} />
           <Route path="/results" element={<ResultsPage />} />
-          {plannedRoutes.map((route) => (
-            <Route
-              key={route.id}
-              path={route.path}
-              element={<PlannedRoutePage route={route} />}
-            />
-          ))}
+          <Route path="/methodology" element={<MethodologyPage />} />
           <Route
             path="*"
             element={

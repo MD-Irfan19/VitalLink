@@ -115,9 +115,11 @@ describe("Application navigation and responsive mobile drawer", () => {
     renderAppAt(["/"]);
 
     expect(
-      screen.getByRole("heading", { name: "Strategic Inter-Hospital Blood Inventory Sharing" }),
+      screen.getByRole("heading", {
+        name: "When hospitals share blood inventory, cooperation becomes an optimization problem.",
+      }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Synthetic Simulation Boundary/i)).toBeInTheDocument();
+    expect(screen.getByText(/Synthetic Data Only/i)).toBeInTheDocument();
 
     const sidebarNav = screen.getByRole("navigation", { name: "Primary navigation" });
     await user.click(within(sidebarNav).getByRole("link", { name: /Logic Explorer/i }));
@@ -141,8 +143,10 @@ describe("Application navigation and responsive mobile drawer", () => {
     expect(await screen.findByText(/No published experiment runs found/i)).toBeInTheDocument();
 
     await user.click(within(sidebarNav).getByRole("link", { name: /Methodology/i }));
-    expect(screen.getByRole("heading", { name: "Methodology" })).toBeInTheDocument();
-    expect(screen.getByText(/will be implemented in Phase 8F/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Methodology" }, { timeout: 5000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("methodology-clinical-boundary")).toBeInTheDocument();
 
     vi.unstubAllGlobals();
   });

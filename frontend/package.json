@@ -16,7 +16,9 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.75.0",
+    "@types/katex": "^0.16.8",
     "@xyflow/react": "^13.1.0",
+    "katex": "^0.19.1",
     "lucide-react": "^0.503.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

@@ -77,7 +77,7 @@ export const APP_ROUTES: readonly NavRouteSpec[] = [
     label: "Methodology",
     shortLabel: "Methods",
     stage: "8F",
-    status: "planned",
+    status: "active",
     dataPath: "Static documentation & mathematical reference",
     plannedEndpoints: "Offline static documentation",
     description:

@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -243,5 +245,75 @@ describe("Phase 8B Logic Explorer", () => {
     await user.click(expandBtn);
     expect(expandBtn).toHaveAttribute("aria-expanded", "true");
     expect(t4Card).toHaveTextContent(/Ant\(O−\) = ∅/i);
+  });
+
+  it("canonical static compat_reference.json matches official backend CompatResponse structure across all 64 pairs and T1-T7", () => {
+    const raw = fs.readFileSync(
+      path.resolve(process.cwd(), "public/data/compat_reference.json"),
+      "utf-8",
+    );
+    const refData = JSON.parse(raw) as CompatResponse;
+    const expected = buildOfficialCompatFixture();
+
+    expect(refData.core_version).toBeTruthy();
+    expect(refData.true_pair_count).toBe(27);
+    expect(refData.antigens).toEqual(expected.antigens);
+    expect(refData.matrix).toEqual(expected.matrix);
+    expect(refData.derivations).toEqual(expected.derivations);
+    expect(refData.theorems.map((t) => ({ id: t.id, verified: t.verified }))).toEqual(
+      expected.theorems.map((t) => ({ id: t.id, verified: t.verified })),
+    );
+  });
+
+  it("supports explicit opt-in loading of /data/compat_reference.json when /api/compat is offline without silent substitution", async () => {
+    const user = userEvent.setup();
+    const rawRef = fs.readFileSync(
+      path.resolve(process.cwd(), "public/data/compat_reference.json"),
+      "utf-8",
+    );
+    const liveFixture = buildOfficialCompatFixture();
+    let apiOnline = false;
+
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.includes("/data/compat_reference.json")) {
+        return new Response(rawRef, {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      if (!apiOnline) {
+        return new Response(JSON.stringify({ detail: "API offline", core_version: "0.1.0" }), {
+          status: 503,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response(JSON.stringify(liveFixture), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+
+    renderLogicExplorer(fetchMock);
+
+    const fallbackBtn = await screen.findByTestId(
+      "load-compat-reference-btn",
+      {},
+      { timeout: 5000 },
+    );
+    expect(screen.queryByTestId("compatibility-matrix")).not.toBeInTheDocument();
+
+    await user.click(fallbackBtn);
+
+    expect(await screen.findByTestId("compat-reference-banner")).toBeVisible();
+    expect(screen.getByTestId("compatibility-matrix")).toBeVisible();
+    expect(screen.getByText(/27 \/ 64/i)).toBeInTheDocument();
+
+    apiOnline = true;
+    await user.click(screen.getByTestId("try-live-compat-btn"));
+    await waitFor(() => {
+      expect(screen.queryByTestId("compat-reference-banner")).not.toBeInTheDocument();
+    });
+    expect(screen.getByTestId("compatibility-matrix")).toBeVisible();
   });
 });

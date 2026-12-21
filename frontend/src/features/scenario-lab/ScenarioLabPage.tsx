@@ -1,4 +1,5 @@
 import { Info, ShieldAlert, X } from "lucide-react";
+import { Link } from "react-router";
 
 import {
   BackendWakingState,
@@ -93,16 +94,28 @@ export function ScenarioLabPage() {
       )}
 
       {presetsQuery.isError && !draftConfig && (
-        <ErrorState
-          title="Unable to load Scenario Lab presets"
-          message={
-            presetsQuery.error?.message ||
-            "Failed to reach GET /api/presets on the FastAPI backend."
-          }
-          onRetry={() => {
-            void presetsQuery.refetch();
-          }}
-        />
+        <div className="space-y-3">
+          <ErrorState
+            title="Unable to load Scenario Lab presets"
+            message={
+              presetsQuery.error?.message ||
+              "Failed to reach GET /api/presets on the FastAPI backend."
+            }
+            onRetry={() => {
+              void presetsQuery.refetch();
+            }}
+          />
+          <div className="flex flex-wrap items-center gap-2 rounded-[var(--vl-radius-sm)] border border-[var(--vl-border)] bg-[var(--vl-bg-subtle)] px-4 py-2.5 text-xs text-[var(--vl-ink-secondary)]">
+            <span>Live clearing requires FastAPI. Offline resources:</span>
+            <Link to="/methodology" className="font-semibold text-[var(--vl-brand-crimson-text)] hover:underline">
+              Read Methodology
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/results" className="font-semibold text-[var(--vl-brand-crimson-text)] hover:underline">
+              Inspect Static Results Archive
+            </Link>
+          </div>
+        </div>
       )}
 
       {gameHandoffNotice && draftConfig && (

@@ -64,7 +64,7 @@ export function EmptyState({ title, description, action, className }: EmptyState
       <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--vl-bg-subtle)] text-[var(--vl-ink-secondary)]">
         <Inbox className="h-5 w-5" aria-hidden="true" />
       </div>
-      <h3 className="text-sm font-semibold text-[var(--vl-ink-primary)]">{title}</h3>
+      <h2 className="text-sm font-semibold text-[var(--vl-ink-primary)]">{title}</h2>
       <p className="mt-1 max-w-md text-sm text-[var(--vl-ink-secondary)]">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -99,7 +99,7 @@ export function ErrorState({
       <div className="flex items-start gap-3">
         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
         <div className="space-y-1">
-          <h3 className="text-sm font-semibold">{title}</h3>
+          <h2 className="text-sm font-semibold">{title}</h2>
           <p className="text-sm opacity-95">{message}</p>
           {details && (
             <p className="font-mono text-xs opacity-85">{details}</p>
@@ -151,9 +151,9 @@ export function BackendWakingState({
         <Clock3 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-semibold">
+            <h2 className="text-sm font-semibold">
               VitalLink backend is taking longer than usual to respond
-            </h3>
+            </h2>
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
           </div>
           <p className="text-sm leading-relaxed">

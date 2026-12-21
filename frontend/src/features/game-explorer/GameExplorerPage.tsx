@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ShieldAlert } from "lucide-react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { formatErrorDetail } from "@/api/client";
 import type { GameMechanismCode } from "@/api/types";
@@ -215,15 +215,27 @@ export function GameExplorerPage() {
       )}
 
       {validationErrors.length === 0 && query.isError && (
-        <ErrorState
-          title={`Strategic game solve failed (${query.error.status ?? query.error.kind})`}
-          message={formatErrorDetail(query.error.detail ?? query.error.message)}
-          details="Computational POST requests are not retried automatically. Verify configuration bounds and retry manually."
-          onRetry={() => {
-            void query.refetch();
-          }}
-          retryLabel="Retry game solve"
-        />
+        <div className="space-y-3">
+          <ErrorState
+            title={`Strategic game solve failed (${query.error.status ?? query.error.kind})`}
+            message={formatErrorDetail(query.error.detail ?? query.error.message)}
+            details="Computational POST requests are not retried automatically. Verify configuration bounds and retry manually."
+            onRetry={() => {
+              void query.refetch();
+            }}
+            retryLabel="Retry game solve"
+          />
+          <div className="flex flex-wrap items-center gap-2 rounded-[var(--vl-radius-sm)] border border-[var(--vl-border)] bg-[var(--vl-bg-subtle)] px-4 py-2.5 text-xs text-[var(--vl-ink-secondary)]">
+            <span>API offline? Explore static references instead of fabricated equilibria:</span>
+            <Link to="/methodology" className="font-semibold text-[var(--vl-brand-crimson-text)] hover:underline">
+              Read Methodology
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/results" className="font-semibold text-[var(--vl-brand-crimson-text)] hover:underline">
+              Inspect Static Results Archive
+            </Link>
+          </div>
+        </div>
       )}
 
       {validationErrors.length === 0 && query.data && activeRequest && (

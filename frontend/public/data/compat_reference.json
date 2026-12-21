@@ -1,0 +1,1126 @@
+{
+  "antigens": {
+    "A+": [
+      "A",
+      "RhD"
+    ],
+    "A-": [
+      "A"
+    ],
+    "AB+": [
+      "A",
+      "B",
+      "RhD"
+    ],
+    "AB-": [
+      "A",
+      "B"
+    ],
+    "B+": [
+      "B",
+      "RhD"
+    ],
+    "B-": [
+      "B"
+    ],
+    "O+": [
+      "RhD"
+    ],
+    "O-": []
+  },
+  "core_version": "0.1.0",
+  "derivations": [
+    {
+      "compatible": true,
+      "donor": "O-",
+      "donor_antigens": [],
+      "missing_antigens": [],
+      "penalty_kappa_1": 0,
+      "recipient": "O-",
+      "recipient_antigens": []
+    },
+    {
+      "compatible": true,
+      "donor": "O-",
+      "donor_antigens": [],
+      "missing_antigens": [],
+      "penalty_kappa_1": 1,
+      "recipient": "O+",
+      "recipient_antigens": [
+        "RhD"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "O-",
+      "donor_antigens": [],
+      "missing_antigens": [],
+      "penalty_kappa_1": 1,
+      "recipient": "A-",
+      "recipient_antigens": [
+        "A"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "O-",
+      "donor_antigens": [],
+      "missing_antigens": [],
+      "penalty_kappa_1": 2,
+      "recipient": "A+",
+      "recipient_antigens": [
+        "A",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "O-",
+      "donor_antigens": [],
+      "missing_antigens": [],
+      "penalty_kappa_1": 1,
+      "recipient": "B-",
+      "recipient_antigens": [
+        "B"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "O-",
+      "donor_antigens": [],
+      "missing_antigens": [],
+      "penalty_kappa_1": 2,
+      "recipient": "B+",
+      "recipient_antigens": [
+        "B",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "O-",
+      "donor_antigens": [],
+      "missing_antigens": [],
+      "penalty_kappa_1": 2,
+      "recipient": "AB-",
+      "recipient_antigens": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "O-",
+      "donor_antigens": [],
+      "missing_antigens": [],
+      "penalty_kappa_1": 3,
+      "recipient": "AB+",
+      "recipient_antigens": [
+        "A",
+        "B",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "O+",
+      "donor_antigens": [
+        "RhD"
+      ],
+      "missing_antigens": [
+        "RhD"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "O-",
+      "recipient_antigens": []
+    },
+    {
+      "compatible": true,
+      "donor": "O+",
+      "donor_antigens": [
+        "RhD"
+      ],
+      "missing_antigens": [],
+      "penalty_kappa_1": 0,
+      "recipient": "O+",
+      "recipient_antigens": [
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "O+",
+      "donor_antigens": [
+        "RhD"
+      ],
+      "missing_antigens": [
+        "RhD"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "A-",
+      "recipient_antigens": [
+        "A"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "O+",
+      "donor_antigens": [
+        "RhD"
+      ],
+      "missing_antigens": [],
+      "penalty_kappa_1": 1,
+      "recipient": "A+",
+      "recipient_antigens": [
+        "A",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "O+",
+      "donor_antigens": [
+        "RhD"
+      ],
+      "missing_antigens": [
+        "RhD"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "B-",
+      "recipient_antigens": [
+        "B"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "O+",
+      "donor_antigens": [
+        "RhD"
+      ],
+      "missing_antigens": [],
+      "penalty_kappa_1": 1,
+      "recipient": "B+",
+      "recipient_antigens": [
+        "B",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "O+",
+      "donor_antigens": [
+        "RhD"
+      ],
+      "missing_antigens": [
+        "RhD"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "AB-",
+      "recipient_antigens": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "O+",
+      "donor_antigens": [
+        "RhD"
+      ],
+      "missing_antigens": [],
+      "penalty_kappa_1": 2,
+      "recipient": "AB+",
+      "recipient_antigens": [
+        "A",
+        "B",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "A-",
+      "donor_antigens": [
+        "A"
+      ],
+      "missing_antigens": [
+        "A"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "O-",
+      "recipient_antigens": []
+    },
+    {
+      "compatible": false,
+      "donor": "A-",
+      "donor_antigens": [
+        "A"
+      ],
+      "missing_antigens": [
+        "A"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "O+",
+      "recipient_antigens": [
+        "RhD"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "A-",
+      "donor_antigens": [
+        "A"
+      ],
+      "missing_antigens": [],
+      "penalty_kappa_1": 0,
+      "recipient": "A-",
+      "recipient_antigens": [
+        "A"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "A-",
+      "donor_antigens": [
+        "A"
+      ],
+      "missing_antigens": [],
+      "penalty_kappa_1": 1,
+      "recipient": "A+",
+      "recipient_antigens": [
+        "A",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "A-",
+      "donor_antigens": [
+        "A"
+      ],
+      "missing_antigens": [
+        "A"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "B-",
+      "recipient_antigens": [
+        "B"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "A-",
+      "donor_antigens": [
+        "A"
+      ],
+      "missing_antigens": [
+        "A"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "B+",
+      "recipient_antigens": [
+        "B",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "A-",
+      "donor_antigens": [
+        "A"
+      ],
+      "missing_antigens": [],
+      "penalty_kappa_1": 1,
+      "recipient": "AB-",
+      "recipient_antigens": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "A-",
+      "donor_antigens": [
+        "A"
+      ],
+      "missing_antigens": [],
+      "penalty_kappa_1": 2,
+      "recipient": "AB+",
+      "recipient_antigens": [
+        "A",
+        "B",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "A+",
+      "donor_antigens": [
+        "A",
+        "RhD"
+      ],
+      "missing_antigens": [
+        "A",
+        "RhD"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "O-",
+      "recipient_antigens": []
+    },
+    {
+      "compatible": false,
+      "donor": "A+",
+      "donor_antigens": [
+        "A",
+        "RhD"
+      ],
+      "missing_antigens": [
+        "A"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "O+",
+      "recipient_antigens": [
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "A+",
+      "donor_antigens": [
+        "A",
+        "RhD"
+      ],
+      "missing_antigens": [
+        "RhD"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "A-",
+      "recipient_antigens": [
+        "A"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "A+",
+      "donor_antigens": [
+        "A",
+        "RhD"
+      ],
+      "missing_antigens": [],
+      "penalty_kappa_1": 0,
+      "recipient": "A+",
+      "recipient_antigens": [
+        "A",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "A+",
+      "donor_antigens": [
+        "A",
+        "RhD"
+      ],
+      "missing_antigens": [
+        "A",
+        "RhD"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "B-",
+      "recipient_antigens": [
+        "B"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "A+",
+      "donor_antigens": [
+        "A",
+        "RhD"
+      ],
+      "missing_antigens": [
+        "A"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "B+",
+      "recipient_antigens": [
+        "B",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "A+",
+      "donor_antigens": [
+        "A",
+        "RhD"
+      ],
+      "missing_antigens": [
+        "RhD"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "AB-",
+      "recipient_antigens": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "A+",
+      "donor_antigens": [
+        "A",
+        "RhD"
+      ],
+      "missing_antigens": [],
+      "penalty_kappa_1": 1,
+      "recipient": "AB+",
+      "recipient_antigens": [
+        "A",
+        "B",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "B-",
+      "donor_antigens": [
+        "B"
+      ],
+      "missing_antigens": [
+        "B"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "O-",
+      "recipient_antigens": []
+    },
+    {
+      "compatible": false,
+      "donor": "B-",
+      "donor_antigens": [
+        "B"
+      ],
+      "missing_antigens": [
+        "B"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "O+",
+      "recipient_antigens": [
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "B-",
+      "donor_antigens": [
+        "B"
+      ],
+      "missing_antigens": [
+        "B"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "A-",
+      "recipient_antigens": [
+        "A"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "B-",
+      "donor_antigens": [
+        "B"
+      ],
+      "missing_antigens": [
+        "B"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "A+",
+      "recipient_antigens": [
+        "A",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "B-",
+      "donor_antigens": [
+        "B"
+      ],
+      "missing_antigens": [],
+      "penalty_kappa_1": 0,
+      "recipient": "B-",
+      "recipient_antigens": [
+        "B"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "B-",
+      "donor_antigens": [
+        "B"
+      ],
+      "missing_antigens": [],
+      "penalty_kappa_1": 1,
+      "recipient": "B+",
+      "recipient_antigens": [
+        "B",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "B-",
+      "donor_antigens": [
+        "B"
+      ],
+      "missing_antigens": [],
+      "penalty_kappa_1": 1,
+      "recipient": "AB-",
+      "recipient_antigens": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "B-",
+      "donor_antigens": [
+        "B"
+      ],
+      "missing_antigens": [],
+      "penalty_kappa_1": 2,
+      "recipient": "AB+",
+      "recipient_antigens": [
+        "A",
+        "B",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "B+",
+      "donor_antigens": [
+        "B",
+        "RhD"
+      ],
+      "missing_antigens": [
+        "B",
+        "RhD"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "O-",
+      "recipient_antigens": []
+    },
+    {
+      "compatible": false,
+      "donor": "B+",
+      "donor_antigens": [
+        "B",
+        "RhD"
+      ],
+      "missing_antigens": [
+        "B"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "O+",
+      "recipient_antigens": [
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "B+",
+      "donor_antigens": [
+        "B",
+        "RhD"
+      ],
+      "missing_antigens": [
+        "B",
+        "RhD"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "A-",
+      "recipient_antigens": [
+        "A"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "B+",
+      "donor_antigens": [
+        "B",
+        "RhD"
+      ],
+      "missing_antigens": [
+        "B"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "A+",
+      "recipient_antigens": [
+        "A",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "B+",
+      "donor_antigens": [
+        "B",
+        "RhD"
+      ],
+      "missing_antigens": [
+        "RhD"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "B-",
+      "recipient_antigens": [
+        "B"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "B+",
+      "donor_antigens": [
+        "B",
+        "RhD"
+      ],
+      "missing_antigens": [],
+      "penalty_kappa_1": 0,
+      "recipient": "B+",
+      "recipient_antigens": [
+        "B",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "B+",
+      "donor_antigens": [
+        "B",
+        "RhD"
+      ],
+      "missing_antigens": [
+        "RhD"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "AB-",
+      "recipient_antigens": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "B+",
+      "donor_antigens": [
+        "B",
+        "RhD"
+      ],
+      "missing_antigens": [],
+      "penalty_kappa_1": 1,
+      "recipient": "AB+",
+      "recipient_antigens": [
+        "A",
+        "B",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "AB-",
+      "donor_antigens": [
+        "A",
+        "B"
+      ],
+      "missing_antigens": [
+        "A",
+        "B"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "O-",
+      "recipient_antigens": []
+    },
+    {
+      "compatible": false,
+      "donor": "AB-",
+      "donor_antigens": [
+        "A",
+        "B"
+      ],
+      "missing_antigens": [
+        "A",
+        "B"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "O+",
+      "recipient_antigens": [
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "AB-",
+      "donor_antigens": [
+        "A",
+        "B"
+      ],
+      "missing_antigens": [
+        "B"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "A-",
+      "recipient_antigens": [
+        "A"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "AB-",
+      "donor_antigens": [
+        "A",
+        "B"
+      ],
+      "missing_antigens": [
+        "B"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "A+",
+      "recipient_antigens": [
+        "A",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "AB-",
+      "donor_antigens": [
+        "A",
+        "B"
+      ],
+      "missing_antigens": [
+        "A"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "B-",
+      "recipient_antigens": [
+        "B"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "AB-",
+      "donor_antigens": [
+        "A",
+        "B"
+      ],
+      "missing_antigens": [
+        "A"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "B+",
+      "recipient_antigens": [
+        "B",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "AB-",
+      "donor_antigens": [
+        "A",
+        "B"
+      ],
+      "missing_antigens": [],
+      "penalty_kappa_1": 0,
+      "recipient": "AB-",
+      "recipient_antigens": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "AB-",
+      "donor_antigens": [
+        "A",
+        "B"
+      ],
+      "missing_antigens": [],
+      "penalty_kappa_1": 1,
+      "recipient": "AB+",
+      "recipient_antigens": [
+        "A",
+        "B",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "AB+",
+      "donor_antigens": [
+        "A",
+        "B",
+        "RhD"
+      ],
+      "missing_antigens": [
+        "A",
+        "B",
+        "RhD"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "O-",
+      "recipient_antigens": []
+    },
+    {
+      "compatible": false,
+      "donor": "AB+",
+      "donor_antigens": [
+        "A",
+        "B",
+        "RhD"
+      ],
+      "missing_antigens": [
+        "A",
+        "B"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "O+",
+      "recipient_antigens": [
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "AB+",
+      "donor_antigens": [
+        "A",
+        "B",
+        "RhD"
+      ],
+      "missing_antigens": [
+        "B",
+        "RhD"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "A-",
+      "recipient_antigens": [
+        "A"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "AB+",
+      "donor_antigens": [
+        "A",
+        "B",
+        "RhD"
+      ],
+      "missing_antigens": [
+        "B"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "A+",
+      "recipient_antigens": [
+        "A",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "AB+",
+      "donor_antigens": [
+        "A",
+        "B",
+        "RhD"
+      ],
+      "missing_antigens": [
+        "A",
+        "RhD"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "B-",
+      "recipient_antigens": [
+        "B"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "AB+",
+      "donor_antigens": [
+        "A",
+        "B",
+        "RhD"
+      ],
+      "missing_antigens": [
+        "A"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "B+",
+      "recipient_antigens": [
+        "B",
+        "RhD"
+      ]
+    },
+    {
+      "compatible": false,
+      "donor": "AB+",
+      "donor_antigens": [
+        "A",
+        "B",
+        "RhD"
+      ],
+      "missing_antigens": [
+        "RhD"
+      ],
+      "penalty_kappa_1": null,
+      "recipient": "AB-",
+      "recipient_antigens": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "compatible": true,
+      "donor": "AB+",
+      "donor_antigens": [
+        "A",
+        "B",
+        "RhD"
+      ],
+      "missing_antigens": [],
+      "penalty_kappa_1": 0,
+      "recipient": "AB+",
+      "recipient_antigens": [
+        "A",
+        "B",
+        "RhD"
+      ]
+    }
+  ],
+  "matrix": {
+    "A+": {
+      "A+": true,
+      "A-": false,
+      "AB+": true,
+      "AB-": false,
+      "B+": false,
+      "B-": false,
+      "O+": false,
+      "O-": false
+    },
+    "A-": {
+      "A+": true,
+      "A-": true,
+      "AB+": true,
+      "AB-": true,
+      "B+": false,
+      "B-": false,
+      "O+": false,
+      "O-": false
+    },
+    "AB+": {
+      "A+": false,
+      "A-": false,
+      "AB+": true,
+      "AB-": false,
+      "B+": false,
+      "B-": false,
+      "O+": false,
+      "O-": false
+    },
+    "AB-": {
+      "A+": false,
+      "A-": false,
+      "AB+": true,
+      "AB-": true,
+      "B+": false,
+      "B-": false,
+      "O+": false,
+      "O-": false
+    },
+    "B+": {
+      "A+": false,
+      "A-": false,
+      "AB+": true,
+      "AB-": false,
+      "B+": true,
+      "B-": false,
+      "O+": false,
+      "O-": false
+    },
+    "B-": {
+      "A+": false,
+      "A-": false,
+      "AB+": true,
+      "AB-": true,
+      "B+": true,
+      "B-": true,
+      "O+": false,
+      "O-": false
+    },
+    "O+": {
+      "A+": true,
+      "A-": false,
+      "AB+": true,
+      "AB-": false,
+      "B+": true,
+      "B-": false,
+      "O+": true,
+      "O-": false
+    },
+    "O-": {
+      "A+": true,
+      "A-": true,
+      "AB+": true,
+      "AB-": true,
+      "B+": true,
+      "B-": true,
+      "O+": true,
+      "O-": true
+    }
+  },
+  "theorems": [
+    {
+      "id": "T1",
+      "name": "Reflexive",
+      "statement": "Every blood group can donate to itself: Ant(g) <= Ant(g).",
+      "verified": true
+    },
+    {
+      "id": "T2",
+      "name": "Transitive",
+      "statement": "Compat(g, h) and Compat(h, r) implies Compat(g, r).",
+      "verified": true
+    },
+    {
+      "id": "T3",
+      "name": "Antisymmetric",
+      "statement": "Mutual compatibility implies identical blood group g = r.",
+      "verified": true
+    },
+    {
+      "id": "T4",
+      "name": "Universal donor",
+      "statement": "O- (empty antigen set) is compatible with every group.",
+      "verified": true
+    },
+    {
+      "id": "T5",
+      "name": "Universal recipient",
+      "statement": "AB+ ({A, B, RhD}) can receive from every group.",
+      "verified": true
+    },
+    {
+      "id": "T6",
+      "name": "Rh monotonicity",
+      "statement": "Rh+ donors never supply Rh- recipients because RhD in Ant(g) requires RhD in Ant(r).",
+      "verified": true
+    },
+    {
+      "id": "T7",
+      "name": "Exact cardinality",
+      "statement": "The derived ABO/Rh compatibility relation contains exactly 27 true pairs.",
+      "verified": true
+    }
+  ],
+  "true_pair_count": 27
+}

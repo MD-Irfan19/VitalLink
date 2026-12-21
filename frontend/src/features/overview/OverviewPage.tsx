@@ -1,4 +1,17 @@
-import { ArrowRight, CheckCircle2, Info, Layers, Network, Scale, ShieldAlert } from "lucide-react";
+import {
+  ArrowRight,
+  BarChart3,
+  BookOpen,
+  CheckCircle2,
+  GitBranch,
+  Grid2x2,
+  Info,
+  Layers,
+  Network,
+  Scale,
+  ShieldAlert,
+  SlidersHorizontal,
+} from "lucide-react";
 import { Link } from "react-router";
 
 import { formatErrorDetail } from "@/api/client";
@@ -28,108 +41,134 @@ import {
 } from "@/design/primitives";
 import { RbcHeroAnimation } from "./components/RbcHeroAnimation";
 
-const MATHEMATICAL_PILLARS = [
+const APPROACH_LAYERS = [
   {
-    id: "logic",
-    label: "1. Predicate Logic",
-    badge: <Badge variant="accent">Model 1</Badge>,
+    id: "compatibility",
+    label: "1. Compatibility",
+    badge: <Badge variant="accent">Logic</Badge>,
     content: (
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
-          <h4 className="text-sm font-semibold text-[var(--vl-ink-primary)]">
-            Antigen-Subset Compatibility Derivation
-          </h4>
+          <h3 className="text-sm font-semibold text-[var(--vl-ink-primary)]">
+            Predicate Logic over ABO/Rh Antigens
+          </h3>
           <p className="text-sm leading-relaxed text-[var(--vl-ink-secondary)]">
-            Each of the eight PRBC blood groups is represented formally as a finite subset of
-            antigens <code className="font-mono text-xs">{"{A, B, RhD}"}</code>. Donor group{" "}
-            <code className="font-mono text-xs">g</code> is compatible with recipient{" "}
+            Each PRBC blood group maps to a subset of <code className="font-mono text-xs">{`{A, B, RhD}`}</code>.
+            Donor group <code className="font-mono text-xs">g</code> can supply recipient group{" "}
             <code className="font-mono text-xs">r</code> if and only if{" "}
-            <code className="font-mono text-xs">Ant(g) ⊆ Ant(r)</code>.
-          </p>
-          <p className="text-sm leading-relaxed text-[var(--vl-ink-secondary)]">
-            Substitution penalties scale with additional recipient antigens to discourage
-            unnecessary allocation of flexible universal donor stock when exact matches exist.
+            <code className="font-mono text-xs">Ant(g) ⊆ Ant(r)</code>, deriving all 27 valid pairs
+            and ordering substitution penalties by antigen loss.
           </p>
         </div>
-        <div className="rounded-[var(--vl-radius-md)] border border-[var(--vl-border)] bg-[var(--vl-bg-subtle)] p-4 text-sm space-y-2">
-          <div className="font-semibold text-[var(--vl-ink-primary)]">
-            Interactive Inspection (Phase 8B)
-          </div>
+        <div className="flex flex-col justify-between rounded-[var(--vl-radius-md)] border border-[var(--vl-border)] bg-[var(--vl-bg-subtle)] p-4 text-sm">
           <p className="text-[var(--vl-ink-secondary)] leading-relaxed">
-            The Logic Explorer will render the derived compatibility matrix from{" "}
-            <code className="font-mono text-xs">GET /api/compat</code>, antigen-set derivation
-            traces, Hasse partial-order structure, and formal theorem verifications.
+            Explore every antigen derivation, the Hasse subset lattice, and automated proofs of
+            theorems T1–T7.
           </p>
+          <div className="pt-3">
+            <Link to="/logic">
+              <Button variant="secondary" size="sm" rightIcon={<Grid2x2 className="h-3.5 w-3.5" aria-hidden="true" />}>
+                Open Logic Explorer
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
     ),
   },
   {
     id: "optimization",
-    label: "2. Min-Cost Flow Clearing",
-    badge: <Badge variant="info">Model 2</Badge>,
+    label: "2. Optimization",
+    badge: <Badge variant="info">Flow Clearing</Badge>,
     content: (
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
-          <h4 className="text-sm font-semibold text-[var(--vl-ink-primary)]">
-            Local-First Matching &amp; Constrained Network Clearing
-          </h4>
+          <h3 className="text-sm font-semibold text-[var(--vl-ink-primary)]">
+            Local-First Allocation &amp; Min-Cost Flow
+          </h3>
           <p className="text-sm leading-relaxed text-[var(--vl-ink-secondary)]">
-            After synthetic demand reveals, hospitals satisfy identical-group local demand
-            first. Remaining surplus above protected reserves enters a min-cost flow network
-            bounded by hospital export commitments and mechanism access rules{" "}
-            <code className="font-mono text-xs">M0–M3</code>.
-          </p>
-          <p className="text-sm leading-relaxed text-[var(--vl-ink-secondary)]">
-            All optimizations execute strictly on the Python backend using integer-scaled
-            OR-Tools min-cost flow cross-checked against an independent MILP oracle.
+            Once synthetic demand is realized, hospitals fulfill identical-group own demand first.
+            Residual stock above protected reserves enters a network min-cost flow that prioritizes
+            eliminating shortages before minimizing transport and substitution penalties.
           </p>
         </div>
-        <div className="rounded-[var(--vl-radius-md)] border border-[var(--vl-border)] bg-[var(--vl-bg-subtle)] p-4 text-sm space-y-2">
-          <div className="font-semibold text-[var(--vl-ink-primary)]">
-            Live Single-Scenario Clearing (Phase 8C)
-          </div>
+        <div className="flex flex-col justify-between rounded-[var(--vl-radius-md)] border border-[var(--vl-border)] bg-[var(--vl-bg-subtle)] p-4 text-sm">
           <p className="text-[var(--vl-ink-secondary)] leading-relaxed">
-            The Scenario Lab will invoke <code className="font-mono text-xs">POST /api/clear</code>{" "}
-            and <code className="font-mono text-xs">POST /api/scenarios/generate</code> to display
-            inter-hospital transfers, unmet demand, and hospital cost attribution.
+            Adjust hospital inventories, reserves, and commitments live to inspect clearing flows and
+            cost attribution.
           </p>
+          <div className="pt-3">
+            <Link to="/lab">
+              <Button variant="secondary" size="sm" rightIcon={<SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />}>
+                Open Scenario Lab
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
     ),
   },
   {
-    id: "games",
-    label: "3. Strategic & Repeated Games",
-    badge: <Badge variant="warning">Models 3–5</Badge>,
+    id: "game-theory",
+    label: "3. Game Theory",
+    badge: <Badge variant="warning">Nash &amp; Repeated</Badge>,
     content: (
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
-          <h4 className="text-sm font-semibold text-[var(--vl-ink-primary)]">
-            Free-Riding Tension, Nash Equilibria &amp; Cooperation Thresholds
-          </h4>
+          <h3 className="text-sm font-semibold text-[var(--vl-ink-primary)]">
+            Ex-Ante Commitments, Free-Riding &amp; Reciprocity
+          </h3>
           <p className="text-sm leading-relaxed text-[var(--vl-ink-secondary)]">
-            Before demand is known, each hospital chooses how much surplus above reserve to commit
-            (<code className="font-mono text-xs">{"{0, 0.5, 1}"}</code>). Giving away stock today
-            raises next-period future exposure{" "}
-            <code className="font-mono text-xs">F_i</code>, creating a potential social dilemma
-            between local protection and network efficiency.
-          </p>
-          <p className="text-sm leading-relaxed text-[var(--vl-ink-secondary)]">
-            VitalLink measures equilibria, Price of Anarchy, Price of Stability, and Grim Trigger
-            discount thresholds needed to sustain voluntary cooperation.
+            Hospitals choose commitments <code className="font-mono text-xs">{`{0, 0.5, 1}`}</code> before
+            demand realizes, weighing today&apos;s costs against tomorrow&apos;s future exposure{" "}
+            <code className="font-mono text-xs">F_i(L_i)</code>. VitalLink enumerates strict and weak
+            pure Nash equilibria under Open Access (M1) and Reciprocity (M2).
           </p>
         </div>
-        <div className="rounded-[var(--vl-radius-md)] border border-[var(--vl-border)] bg-[var(--vl-bg-subtle)] p-4 text-sm space-y-2">
-          <div className="font-semibold text-[var(--vl-ink-primary)]">
-            Equilibria &amp; Offline Experiments (Phases 8D–8E)
-          </div>
+        <div className="flex flex-col justify-between rounded-[var(--vl-radius-md)] border border-[var(--vl-border)] bg-[var(--vl-bg-subtle)] p-4 text-sm">
           <p className="text-[var(--vl-ink-secondary)] leading-relaxed">
-            Game Explorer and Results will consume{" "}
-            <code className="font-mono text-xs">POST /api/game/solve</code>,{" "}
-            <code className="font-mono text-xs">POST /api/repeated</code>, and published Monte
-            Carlo experiment bundles.
+            Inspect all 27 three-hospital strategy profiles, best-response deviations, and Price of
+            Anarchy / Stability.
           </p>
+          <div className="pt-3">
+            <Link to="/game">
+              <Button variant="secondary" size="sm" rightIcon={<GitBranch className="h-3.5 w-3.5" aria-hidden="true" />}>
+                Open Game Explorer
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: "simulation",
+    label: "4. Simulation",
+    badge: <Badge variant="success">Experiments E1–E7</Badge>,
+    content: (
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="space-y-2">
+          <h3 className="text-sm font-semibold text-[var(--vl-ink-primary)]">
+            Monte Carlo Evaluation &amp; Published Artifacts
+          </h3>
+          <p className="text-sm leading-relaxed text-[var(--vl-ink-secondary)]">
+            Reproducible common-random-number (CRN) experiments compare no-sharing (M0), strategic
+            mechanisms (M1, M2), centralized pooling (M3-pool), and social optimum (M3-opt) across
+            Poisson surge draws and sensitivity sweeps.
+          </p>
+        </div>
+        <div className="flex flex-col justify-between rounded-[var(--vl-radius-md)] border border-[var(--vl-border)] bg-[var(--vl-bg-subtle)] p-4 text-sm">
+          <p className="text-[var(--vl-ink-secondary)] leading-relaxed">
+            Explore verified offline Parquet/JSON bundles including confidence intervals and E7
+            parameter heatmaps.
+          </p>
+          <div className="pt-3">
+            <Link to="/results">
+              <Button variant="secondary" size="sm" rightIcon={<BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />}>
+                Open Results Explorer
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
     ),
@@ -138,46 +177,59 @@ const MATHEMATICAL_PILLARS = [
 
 export function OverviewPage() {
   const { query: healthQuery, isPotentiallyWaking } = useBackendHealthQuery();
-  const plannedModules = APP_ROUTES.filter((r) => r.id !== "overview");
+  const workspaces = APP_ROUTES.filter((r) => r.id !== "overview");
 
   return (
     <div className="space-y-8">
-      {/* Structured Clinical & Biological Overview Hero */}
+      {/* Stage A Hero: Story & Conceptual Three-Hospital Network */}
       <Card variant="elevated" className="overflow-hidden">
-        <div className="grid lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,1fr)] lg:items-stretch">
+        <div className="grid lg:grid-cols-[minmax(0,1.3fr)_minmax(340px,1fr)] lg:items-stretch">
           <header className="flex flex-col justify-between gap-6 p-6 sm:p-8">
             <div className="space-y-3.5">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--vl-brand-crimson-text)]">
-                  Phase 8A · Platform Foundation
+                  VitalLink Research Platform
                 </span>
-                <Badge variant="neutral">Synthetic Simulation</Badge>
+                <Badge variant="neutral">Academic Prototype</Badge>
+                <Badge variant="warning">Synthetic Data Only</Badge>
               </div>
-              <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[var(--vl-ink-primary)] sm:text-[2rem] sm:leading-[1.18]">
-                Strategic Inter-Hospital Blood Inventory Sharing
+              <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[var(--vl-ink-primary)] sm:text-[2.05rem] sm:leading-[1.16]">
+                When hospitals share blood inventory, cooperation becomes an optimization problem.
               </h1>
               <p className="max-w-2xl text-sm leading-relaxed text-[var(--vl-ink-secondary)] sm:text-[0.95rem]">
-                VitalLink models how independent hospitals balance protected blood reserves
-                against cooperative inter-hospital transfers under ABO/Rh compatibility constraints
-                and uncertain demand—combining min-cost flow clearing with strategic game theory.
+                Hospitals manage blood stock independently under uncertain demand. Shortages can hit
+                one facility even while another holds compatible surplus—yet offering units today
+                increases a donor hospital&apos;s own future shortage exposure. VitalLink couples
+                ABO/Rh compatibility logic, min-cost flow clearing, and game-theoretic analysis to
+                test when strategic sharing works.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link to="/lab">
-                <Button
-                  variant="primary"
-                  size="lg"
-                  rightIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
-                >
-                  Inspect Planned Lab
-                </Button>
-              </Link>
-              <Link to="/methodology">
-                <Button variant="secondary" size="lg">
-                  Methodology Roadmap
-                </Button>
-              </Link>
+            <div className="space-y-3 pt-1">
+              <div className="flex flex-wrap items-center gap-3">
+                <Link to="/methodology">
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    rightIcon={<BookOpen className="h-4 w-4" aria-hidden="true" />}
+                  >
+                    Explore the Model
+                  </Button>
+                </Link>
+                <Link to="/lab">
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    rightIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                  >
+                    Open the Scenario Lab
+                  </Button>
+                </Link>
+              </div>
+              <p className="text-xs text-[var(--vl-ink-muted)]">
+                Academic optimization and game-theory prototype built strictly on synthetic PRBC
+                data; not a clinical transfusion or hospital management system.
+              </p>
             </div>
           </header>
 
@@ -187,11 +239,176 @@ export function OverviewPage() {
         </div>
       </Card>
 
+      {/* Storytelling Sections 1–3: Problem, Opportunity, Challenge */}
+      <section aria-labelledby="story-tension-heading" className="space-y-4">
+        <SectionHeader
+          title={
+            <span id="story-tension-heading">
+              The Core Conflict: Compatibility, Uncertainty, and Incentives
+            </span>
+          }
+          description="What makes inter-hospital inventory sharing harder than simply shipping surplus?"
+        />
+
+        <div className="grid gap-4 md:grid-cols-3">
+          <Card>
+            <CardHeader>
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--vl-radius-sm)] bg-[var(--vl-bg-subtle)] text-[var(--vl-ink-primary)]">
+                  <Layers className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <Badge variant="neutral">1 · The Problem</Badge>
+              </div>
+              <CardTitle>Independent Stock &amp; Uncertain Demand</CardTitle>
+              <CardDescription>
+                Each hospital holds its own eight-group blood inventory and protected reserves.
+                Tomorrow&apos;s demand spikes arrive randomly, leaving local deficits and surpluses
+                unevenly distributed across the region.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--vl-radius-sm)] bg-[var(--vl-bg-subtle)] text-[var(--vl-ink-primary)]">
+                  <Network className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <Badge variant="neutral">2 · The Opportunity</Badge>
+              </div>
+              <CardTitle>Compatible Surplus Can Bridge Deficits</CardTitle>
+              <CardDescription>
+                Through directional ABO/Rh compatibility, compatible units at a surplus hospital can
+                satisfy shortage elsewhere once local exact-match demand is met and reserve rules
+                are respected.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--vl-radius-sm)] bg-[var(--vl-bg-subtle)] text-[var(--vl-ink-primary)]">
+                  <Scale className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <Badge variant="neutral">3 · The Challenge</Badge>
+              </div>
+              <CardTitle>Costs, Penalties &amp; Strategic Free-Riding</CardTitle>
+              <CardDescription>
+                Transfers incur transport cost and substitution penalties, and donating today raises
+                future shortage exposure. Under open access, hospitals face a temptation to keep
+                their own stock while relying on neighbors.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+        </div>
+      </section>
+
+      {/* Storytelling Section 4: The Approach */}
+      <section aria-labelledby="approach-heading" className="space-y-4">
+        <SectionHeader
+          title={
+            <span id="approach-heading">
+              4 · The Approach: Compatibility → Optimization → Game Theory → Simulation
+            </span>
+          }
+          description="Hospitals choose commitment strategies; the backend optimizer clears feasible transfers; game theory evaluates equilibrium efficiency."
+        />
+
+        <Card variant="elevated">
+          <CardContent className="pt-5">
+            <Tabs ariaLabel="VitalLink analytical pipeline" items={APPROACH_LAYERS} />
+          </CardContent>
+        </Card>
+      </section>
+
+      {/* Storytelling Section 5: The Evidence */}
+      <section aria-labelledby="evidence-heading" className="space-y-4">
+        <SectionHeader
+          title={<span id="evidence-heading">5 · The Evidence: Reproducible Synthetic Benchmarks</span>}
+          description="Inspect archived offline experiment bundles without recomputing in the browser."
+        />
+
+        <Card variant="default">
+          <CardContent className="flex flex-col gap-4 pt-5 md:flex-row md:items-center md:justify-between">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="accent">Experiments E1–E7</Badge>
+                <Badge variant="neutral">Static Archive Ready</Badge>
+              </div>
+              <p className="max-w-2xl text-sm leading-relaxed text-[var(--vl-ink-secondary)]">
+                Explore verified Parquet/JSON outputs comparing no-sharing (M0), open access (M1),
+                reciprocity (M2), and centralized benchmarks (M3-pool / M3-opt), including Price of
+                Anarchy, Price of Stability, sensitivity heatmaps, and Model 4 Grim Trigger tests.
+              </p>
+            </div>
+            <Link to="/results" className="shrink-0">
+              <Button
+                variant="secondary"
+                rightIcon={<BarChart3 className="h-4 w-4" aria-hidden="true" />}
+              >
+                Inspect Published Results
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </section>
+
+      <Divider label="Exploration Path & Service Status" />
+
+      {/* Storytelling Section 6: Exploration Path across all workspaces */}
+      <section aria-labelledby="exploration-heading" className="space-y-4">
+        <SectionHeader
+          title={<span id="exploration-heading">6 · Exploration Path Across VitalLink</span>}
+          description="Every route corresponds directly to a verified layer in vitallink_core and works cleanly online or in its documented offline state."
+        />
+
+        <Table caption="VitalLink analytical workspaces and data integration paths">
+          <TableHead>
+            <TableRow>
+              <TableHeaderCell>Workspace</TableHeaderCell>
+              <TableHeaderCell>Model Focus</TableHeaderCell>
+              <TableHeaderCell>Data &amp; Offline Path</TableHeaderCell>
+              <TableHeaderCell>API Contract</TableHeaderCell>
+              <TableHeaderCell className="text-right">Action</TableHeaderCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {workspaces.map((mod) => (
+              <TableRow key={mod.id}>
+                <TableCell className="font-medium text-[var(--vl-ink-primary)]">
+                  <div>{mod.label}</div>
+                  <div className="mt-0.5 max-w-md text-xs font-normal text-[var(--vl-ink-secondary)]">
+                    {mod.description}
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge variant="neutral">Phase {mod.stage}</Badge>
+                </TableCell>
+                <TableCell className="text-xs text-[var(--vl-ink-secondary)]">
+                  {mod.dataPath}
+                </TableCell>
+                <TableCell className="font-mono text-xs text-[var(--vl-ink-secondary)]">
+                  {mod.plannedEndpoints}
+                </TableCell>
+                <TableCell className="text-right">
+                  <Link to={mod.path}>
+                    <Button variant="ghost" size="sm">
+                      Open route
+                    </Button>
+                  </Link>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </section>
+
       {/* Live API status card — communicates cold-start uncertainty honestly */}
       <section aria-labelledby="api-status-heading" className="space-y-3">
         <SectionHeader
           title={<span id="api-status-heading">Backend Service Status</span>}
-          description="Live interactive routes call the FastAPI mathematical wrapper over vitallink_core; static architecture views stay available independently."
+          description="Interactive clearing and game solvers call FastAPI over vitallink_core; Methodology and static archives remain usable offline."
           actions={
             <Tooltip content="Checks GET /health with conservative retries only on transient network or wake delays. Computational POST routes never auto-retry.">
               <span
@@ -223,8 +440,8 @@ export function OverviewPage() {
                     </Badge>
                   </div>
                   <p className="text-sm text-[var(--vl-ink-secondary)]">
-                    Health probe succeeded. Interactive solver endpoints will execute live against{" "}
-                    <code className="font-mono text-xs">vitallink_core</code> in Phases 8B–8E.
+                    Health probe succeeded. Interactive solver endpoints execute live against{" "}
+                    <code className="font-mono text-xs">vitallink_core</code>.
                   </p>
                 </div>
               </div>
@@ -248,129 +465,11 @@ export function OverviewPage() {
         ) : (
           <ErrorState
             title="VitalLink API is currently unreachable"
-            message={`${formatErrorDetail(healthQuery.error?.detail ?? healthQuery.error?.message ?? null)} Static overview and planned module documentation remain accessible without a live backend connection.`}
+            message={`${formatErrorDetail(healthQuery.error?.detail ?? healthQuery.error?.message ?? null)} Methodology, canonical Logic Explorer reference data, and the static Results archive remain available without a live backend connection.`}
             onRetry={() => void healthQuery.refetch()}
             retryLabel="Retry health check"
           />
         )}
-      </section>
-
-      {/* Why sharing fails & core pillars */}
-      <section aria-labelledby="conflict-heading" className="space-y-4">
-        <SectionHeader
-          title={
-            <span id="conflict-heading">
-              Why Inventory Sharing Is Both an Optimization and Game-Theoretic Problem
-            </span>
-          }
-          description="Central optimization shows what transfers are feasible; game theory explains why self-interested hospitals may withhold stock anyway."
-        />
-
-        <div className="grid gap-4 md:grid-cols-3">
-          <Card>
-            <CardHeader>
-              <div className="mb-1 flex items-center justify-between gap-2">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--vl-radius-sm)] bg-[var(--vl-bg-subtle)] text-[var(--vl-ink-primary)]">
-                  <Network className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <Badge variant="neutral">Medical Constraints</Badge>
-              </div>
-              <CardTitle>Asymmetric Compatibility</CardTitle>
-              <CardDescription>
-                Flexible donor units such as O− can serve any group, creating substitution trade-offs
-                when preserved versus spent immediately.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <div className="mb-1 flex items-center justify-between gap-2">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--vl-radius-sm)] bg-[var(--vl-bg-subtle)] text-[var(--vl-ink-primary)]">
-                  <Layers className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <Badge variant="neutral">Combinatorial Clearing</Badge>
-              </div>
-              <CardTitle>Shortage-First Allocation</CardTitle>
-              <CardDescription>
-                Min-cost flow clears multi-hospital transfers only within ex-ante export commitments
-                and mechanism inflow gates.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <div className="mb-1 flex items-center justify-between gap-2">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--vl-radius-sm)] bg-[var(--vl-bg-subtle)] text-[var(--vl-ink-primary)]">
-                  <Scale className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <Badge variant="neutral">Incentive Alignment</Badge>
-              </div>
-              <CardTitle>Retain vs. Share Dilemma</CardTitle>
-              <CardDescription>
-                Exported stock reduces a donor hospital&apos;s buffer against tomorrow&apos;s
-                uncertain demand, motivating mechanisms like reciprocity and repeated play.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        </div>
-
-        <Card variant="elevated">
-          <CardContent className="pt-5">
-            <Tabs ariaLabel="Mathematical architecture layers" items={MATHEMATICAL_PILLARS} />
-          </CardContent>
-        </Card>
-      </section>
-
-      <Divider label="Platform Roadmap" />
-
-      {/* Workspace module pathway table */}
-      <section aria-labelledby="roadmap-heading" className="space-y-4">
-        <SectionHeader
-          title={<span id="roadmap-heading">Analytical Workspaces (Phases 8A–8F)</span>}
-          description="Only the Overview foundation is active in Phase 8A. All upcoming modules have dedicated routes and server contracts ready."
-        />
-
-        <Table caption="VitalLink frontend modules and data integration paths">
-          <TableHead>
-            <TableRow>
-              <TableHeaderCell>Workspace</TableHeaderCell>
-              <TableHeaderCell>Stage</TableHeaderCell>
-              <TableHeaderCell>Data Path</TableHeaderCell>
-              <TableHeaderCell>Backend Contract</TableHeaderCell>
-              <TableHeaderCell className="text-right">Action</TableHeaderCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {plannedModules.map((mod) => (
-              <TableRow key={mod.id}>
-                <TableCell className="font-medium text-[var(--vl-ink-primary)]">
-                  <div>{mod.label}</div>
-                  <div className="mt-0.5 max-w-md text-xs font-normal text-[var(--vl-ink-secondary)]">
-                    {mod.description}
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <Badge variant="neutral">Phase {mod.stage}</Badge>
-                </TableCell>
-                <TableCell className="text-xs text-[var(--vl-ink-secondary)]">
-                  {mod.dataPath}
-                </TableCell>
-                <TableCell className="font-mono text-xs text-[var(--vl-ink-secondary)]">
-                  {mod.plannedEndpoints}
-                </TableCell>
-                <TableCell className="text-right">
-                  <Link to={mod.path}>
-                    <Button variant="ghost" size="sm">
-                      Open route
-                    </Button>
-                  </Link>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
       </section>
 
       {/* Synthetic & clinical safety boundary */}
@@ -382,15 +481,13 @@ export function OverviewPage() {
           />
           <div className="space-y-1 text-sm">
             <div className="font-semibold text-[var(--vl-ink-primary)]">
-              Synthetic Simulation Boundary &amp; Server Source of Truth
+              Clinical Boundary &amp; Synthetic Data Qualification
             </div>
             <p className="text-[var(--vl-ink-secondary)] leading-relaxed">
-              VitalLink operates exclusively on synthetic PRBC inventories, reserves, and demand
-              scenarios. The browser never computes allocations, Nash equilibria, or experiment
-              statistics independently—all quantitative results displayed in Phases 8B–8F come
-              directly from verified <code className="font-mono text-xs">vitallink_core</code>{" "}
-              API responses or published experiment bundles. This software is not a clinical
-              transfusion authorization system.
+              VitalLink is an academic prototype using synthetic PRBC inventory and demand data
+              under a simplified ABO/Rh compatibility model. It is not a clinical decision-support
+              system and does not authorize transfusions. Real transfusion decisions require
+              blood-bank verification, antibody screening, and crossmatching.
             </p>
           </div>
         </CardContent>
