@@ -173,6 +173,15 @@ test.describe("Phase 8F Story, Methodology & Offline Polish Smoke Suite", () => 
 
     await expect(
       page.getByRole("heading", {
+        level: 1,
+        name: /When hospitals hold back,\s*shortages can grow\./i,
+      }),
+    ).toBeVisible();
+    await page.getByRole("banner").getByRole("link", { name: /Get Started/i }).click();
+    await expect(page).toHaveURL(/\/overview$/);
+
+    await expect(
+      page.getByRole("heading", {
         name: "When hospitals share blood inventory, cooperation becomes an optimization problem.",
       }),
     ).toBeVisible();

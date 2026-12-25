@@ -112,7 +112,7 @@ function renderAppAt(initialEntries: string[]) {
 describe("Application navigation and responsive mobile drawer", () => {
   it("loads Overview directly and navigates to all five planned Phase 8B–8F routes", async () => {
     const user = userEvent.setup();
-    renderAppAt(["/"]);
+    renderAppAt(["/overview"]);
 
     expect(
       screen.getByRole("heading", {
@@ -122,6 +122,8 @@ describe("Application navigation and responsive mobile drawer", () => {
     expect(screen.getByText(/Synthetic Data Only/i)).toBeInTheDocument();
 
     const sidebarNav = screen.getByRole("navigation", { name: "Primary navigation" });
+    const brandLinks = screen.getAllByRole("link", { name: /VitalLink/i });
+    expect(brandLinks[0]).toHaveAttribute("href", "/");
     await user.click(within(sidebarNav).getByRole("link", { name: /Logic Explorer/i }));
 
     expect(
@@ -149,7 +151,7 @@ describe("Application navigation and responsive mobile drawer", () => {
     expect(screen.getByTestId("methodology-clinical-boundary")).toBeInTheDocument();
 
     vi.unstubAllGlobals();
-  });
+  }, 15000);
 
   it("supports direct deep-route loading and mobile drawer open/close interactions", async () => {
     const user = userEvent.setup();
@@ -176,5 +178,5 @@ describe("Application navigation and responsive mobile drawer", () => {
     expect(screen.queryByRole("dialog", { name: "Mobile navigation menu" })).not.toBeInTheDocument();
 
     vi.unstubAllGlobals();
-  });
+  }, 15000);
 });

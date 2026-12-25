@@ -30,7 +30,7 @@ test.describe("Phase 8A.1 Foundation & Visual Identity Smoke Suite", () => {
     });
 
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/");
+    await page.goto("/overview");
 
     // Light-first default even on first visit.
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -81,7 +81,7 @@ test.describe("Phase 8A.1 Foundation & Visual Identity Smoke Suite", () => {
     ).toBeVisible();
 
     await page.goBack();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/overview$/);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
     // Mobile drawer check & zero horizontal overflow at 390px width.
