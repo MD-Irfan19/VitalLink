@@ -41,8 +41,8 @@ export function useAnimeEntrance(
 }
 
 /**
- * Attaches an anime.js ScrollObserver reveal on matching elements inside `containerRef`
- * that triggers once as the section enters the viewport.
+ * Triggers one-shot anime.js entrance animations individually on each matching child inside `containerRef`
+ * as it enters the viewport, guaranteeing nothing stays stuck dimmed or at opacity 0.
  */
 export function useAnimeScrollGroup(
   containerRef: RefObject<HTMLElement | null>,
@@ -51,31 +51,61 @@ export function useAnimeScrollGroup(
   const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
-    if (reducedMotion || !CAN_OBSERVE) return;
     const root = containerRef.current;
     if (!root) return;
     const targets = Array.from(root.querySelectorAll<HTMLElement>(selector));
     if (targets.length === 0) return;
 
-    for (const el of targets) {
-      el.style.opacity = "0";
-      el.style.transform = "translate3d(0, 24px, 0)";
+    if (reducedMotion || !CAN_OBSERVE) {
+      for (const el of targets) {
+        el.style.opacity = "";
+        el.style.transform = "";
+      }
+      return;
     }
 
-    const anim = animate(targets, {
-      opacity: [0, 1],
-      translateY: [24, 0],
-      duration: 720,
-      delay: stagger(85),
-      ease: "outExpo",
-      autoplay: onScroll({
-        target: root,
-        enter: "bottom-=60 top",
-      }),
-    });
+    const revealed = new WeakSet<HTMLElement>();
+    const revealElement = (el: HTMLElement) => {
+      if (revealed.has(el)) return;
+      revealed.add(el);
+      animate(el, {
+        opacity: [0, 1],
+        translateY: [34, 0],
+        scale: [0.97, 1],
+        duration: 740,
+        ease: "outExpo",
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const target = entry.target as HTMLElement;
+            revealElement(target);
+            observer.unobserve(target);
+          }
+        }
+      },
+      { threshold: 0.02, rootMargin: "0px 0px 40px 0px" },
+    );
+
+    const vh = window.innerHeight || 900;
+    for (const el of targets) {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh * 0.96) {
+        el.style.opacity = "1";
+        el.style.transform = "none";
+        revealed.add(el);
+      } else {
+        el.style.opacity = "0";
+        el.style.transform = "translate3d(0, 34px, 0) scale(0.97)";
+        observer.observe(el);
+      }
+    }
 
     return () => {
-      anim.revert();
+      observer.disconnect();
       for (const el of targets) {
         el.style.opacity = "";
         el.style.transform = "";

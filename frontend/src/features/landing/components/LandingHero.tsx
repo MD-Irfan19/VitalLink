@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { animate } from "animejs";
 import { ArrowRight } from "lucide-react";
 
 import { useAnimeEntrance } from "@/lib/useAnimeMotion";
@@ -99,40 +98,10 @@ function buildDotMatrixEarth(): GlobeSample[] {
   return samples;
 }
 
-interface BarSpec {
-  x: number;
-  y: number;
-  w: number;
-  dx: number;
-  dy: number;
-  keep: boolean;
-  shrinkHalf?: boolean;
-}
-
-// Exact 17-bar Enlighten geometry (--unit = 100vw / 32) with Timeline-1 scatter trajectories
-const ENLIGHTEN_BARS: readonly BarSpec[] = [
-  { x: 0, y: 0, w: 1, dx: 2.1, dy: -2.4, keep: true },
-  { x: 1, y: 0.84, w: 1, dx: -0.9, dy: -1.6, keep: false },
-  { x: 0, y: 1.78, w: 1, dx: 5.8, dy: -4.2, keep: true },
-  { x: 4, y: 2.85, w: 1, dx: 6.4, dy: -2.1, keep: true },
-  { x: 0, y: 2.87, w: 1, dx: 1.8, dy: 0.8, keep: false },
-  { x: 3, y: 3.45, w: 1, dx: 8.1, dy: -3.2, keep: true },
-  { x: 2, y: 3.64, w: 1, dx: 2.6, dy: -2.0, keep: false },
-  { x: 4, y: 3.64, w: 1, dx: 9.2, dy: -5.4, keep: true },
-  { x: 5, y: 3.84, w: 2, dx: 5.7, dy: -1.2, keep: true, shrinkHalf: true },
-  { x: 2, y: 4.02, w: 1, dx: -1.1, dy: 1.8, keep: false },
-  { x: 3, y: 4.22, w: 1, dx: 7.4, dy: 0.2, keep: true },
-  { x: 3, y: 4.69, w: 1, dx: 3.2, dy: -1.4, keep: false },
-  { x: 0, y: 4.89, w: 1, dx: 4.4, dy: -0.6, keep: true },
-  { x: 4, y: 5.27, w: 1, dx: 6.8, dy: -2.6, keep: true },
-  { x: 1, y: 5.46, w: 1, dx: 1.4, dy: 2.1, keep: false },
-  { x: 1, y: 6.62, w: 1, dx: 4.2, dy: -2.4, keep: true },
-  { x: 0, y: 8.01, w: 1.03, dx: 3.1, dy: -1.8, keep: true },
-];
-
 const HERO_TELEMETRY_HUD = [
   {
     id: "hud-compat",
+    side: "left" as const,
     position: "hidden lg:block lg:absolute lg:left-2 lg:top-[10%] lg:z-20",
     code: "MODEL 01 · PREDICATE LOGIC",
     metric: "27 Compatible Pairs",
@@ -142,6 +111,7 @@ const HERO_TELEMETRY_HUD = [
   },
   {
     id: "hud-clearing",
+    side: "right" as const,
     position: "hidden lg:block lg:absolute lg:right-2 lg:top-[10%] lg:z-20",
     code: "MODEL 02 · SIMPLEMINCOSTFLOW",
     metric: "500 / 500 MILP Parity",
@@ -151,6 +121,7 @@ const HERO_TELEMETRY_HUD = [
   },
   {
     id: "hud-reciprocity",
+    side: "left" as const,
     position: "hidden lg:block lg:absolute lg:left-2 lg:bottom-[14%] lg:z-20",
     code: "MECHANISM M2 · RECIPROCITY",
     metric: "Inflow Cap <= Commitment",
@@ -160,6 +131,7 @@ const HERO_TELEMETRY_HUD = [
   },
   {
     id: "hud-game",
+    side: "right" as const,
     position: "hidden lg:block lg:absolute lg:right-2 lg:bottom-[14%] lg:z-20",
     code: "MODEL 03 · EQUILIBRIUM SEARCH",
     metric: "3^n = 27 Profiles",
@@ -183,13 +155,12 @@ export function LandingHero() {
   const reducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement | null>(null);
   const heroCopyRef = useRef<HTMLDivElement | null>(null);
-  const barsContainerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const introTriggerRef = useRef<HTMLDivElement | null>(null);
   const introWordsRef = useRef<HTMLDivElement | null>(null);
 
-  // Separate Timeline 1 (0..~460px) & Timeline 2 (~460px..~1400px) scroll state
-  const [scrollState, setScrollState] = useState({ p1: 0, p2: 0 });
+  // Separate Timeline 1 (0..~460px), Timeline 2 (~460px..~1400px), and Coordination Dilemma entrance (0..1)
+  const [scrollState, setScrollState] = useState({ p1: 0, p2: 0, intro: 0 });
   const angleRef = useRef(0.65);
 
   const earthSamples = useMemo(() => buildDotMatrixEarth(), []);
@@ -201,37 +172,6 @@ export function LandingHero() {
     duration: 760,
   });
 
-  // One-shot Enlighten Anime.js inOutExpo bar slide-in entrance on mount
-  useEffect(() => {
-    const container = barsContainerRef.current;
-    if (!container || reducedMotion) return;
-    if (typeof navigator !== "undefined" && /jsdom/i.test(navigator.userAgent)) return;
-
-    const leftFills = Array.from(container.querySelectorAll<HTMLElement>("[data-bar-fill='left']"));
-    const rightFills = Array.from(container.querySelectorAll<HTMLElement>("[data-bar-fill='right']"));
-
-    const animLeft = animate(leftFills, {
-      translateX: ["-240%", "0%"],
-      opacity: [0, 1],
-      duration: 780,
-      delay: (_el, idx) => (idx ?? 0) * 28,
-      ease: "inOutExpo",
-    });
-
-    const animRight = animate(rightFills, {
-      translateX: ["-240%", "0%"],
-      opacity: [0, 1],
-      duration: 780,
-      delay: (_el, idx) => (idx ?? 0) * 28,
-      ease: "inOutExpo",
-    });
-
-    return () => {
-      animLeft.revert();
-      animRight.revert();
-    };
-  }, [reducedMotion]);
-
   // Exact Enlighten Timeline 1 + Timeline 2 scroll driver with sync smoothing
   useEffect(() => {
     const container = introWordsRef.current;
@@ -241,7 +181,7 @@ export function LandingHero() {
 
     if (reducedMotion || typeof window === "undefined") {
       words.forEach((w) => w.style.setProperty("--vl-word-lit", "1"));
-      setScrollState({ p1: 0, p2: 0 });
+      setScrollState({ p1: 0, p2: 0, intro: 1 });
       return;
     }
 
@@ -258,22 +198,30 @@ export function LandingHero() {
       const p2Span = Math.max(540, vh * 1.06);
       const p2 = Math.min(1, Math.max(0, (y - p2Start) / p2Span));
 
-      setScrollState((prev) =>
-        Math.abs(prev.p1 - p1) < 0.002 && Math.abs(prev.p2 - p2) < 0.002 ? prev : { p1, p2 },
-      );
-
       const trigger = introTriggerRef.current;
-      if (trigger && words.length > 0) {
+      let intro = 1;
+      if (trigger) {
         const rect = trigger.getBoundingClientRect();
-        const raw = (vh * 0.85 - rect.top) / Math.max(1, rect.height * 0.72);
-        const wordProg = Math.min(1, Math.max(0.14, raw));
-        const total = words.length;
-        words.forEach((word, index) => {
-          const threshold = index / Math.max(1, total - 1);
-          const lit = wordProg >= threshold ? 1 : Math.max(0, 1 - (threshold - wordProg) * 3.6);
-          word.style.setProperty("--vl-word-lit", lit.toFixed(2));
-        });
+        intro = Math.min(1, Math.max(0, (vh * 0.96 - rect.top) / Math.max(260, vh * 0.56)));
+        if (words.length > 0) {
+          const wordProg = Math.min(1, Math.max(0.28, intro * 1.1));
+          const total = words.length;
+          words.forEach((word, index) => {
+            const threshold = index / Math.max(1, total - 1);
+            const lit =
+              wordProg >= threshold ? 1 : Math.max(0.28, 1 - (threshold - wordProg) * 3.0);
+            word.style.setProperty("--vl-word-lit", lit.toFixed(2));
+          });
+        }
       }
+
+      setScrollState((prev) =>
+        Math.abs(prev.p1 - p1) < 0.002 &&
+        Math.abs(prev.p2 - p2) < 0.002 &&
+        Math.abs(prev.intro - intro) < 0.002
+          ? prev
+          : { p1, p2, intro },
+      );
     };
 
     const tick = () => {
@@ -483,27 +431,31 @@ export function LandingHero() {
     }
   };
 
-  const { p1, p2 } = scrollState;
+  const { p1, p2, intro } = scrollState;
   const p1Ease = easeOutExpo(p1);
-  // Phase 2 second half exit for bars + HUD cards (<<+=50 in Enlighten Timeline 2)
+  const introEase = easeOutExpo(intro);
+  // HUD exit lift + fade during Timeline 2
   const exitProgress = Math.min(1, Math.max(0, (p2 - 0.15) / 0.72));
 
   // Top copy compresses & fades out on scroll Phase 1
-  const topCopyOpacity = reducedMotion ? 1 : Math.max(0, 1 - p1 * 1.05);
+  const topCopyOpacity = reducedMotion ? 1 : Math.max(0, 1 - p1 * 1.15);
   const topCopyScale = reducedMotion ? 1 : 1 - p1 * 0.24;
   const topCopyTY = reducedMotion ? 0 : p1 * -25;
 
-  // Globe pseudo-pins via downward translateY (0 -> 50svh) while fading (1 -> 0) in Phase 2
-  const globePseudoPinSvh = reducedMotion ? 0 : p2 * 50;
-  const globeOpacity = reducedMotion ? 1 : Math.max(0, 1 - p2);
+  // Globe comes more forward in depth (scale 1 -> 1.14) as user scrolls into it, then pseudo-pins into Phase 2
+  const globeScale = reducedMotion ? 1 : 1 + 0.14 * p1Ease - 0.04 * p2;
+  const globeLiftSvh = reducedMotion ? 0 : p2 * 36 - p1Ease * 4.5;
+  const globeOpacity = reducedMotion ? 1 : Math.max(0, 1 - p2 * 1.15);
 
-  // Side bars exit lift + fade in second half of Phase 2
-  const barsExitOpacity = reducedMotion ? 1 : Math.max(0, 1 - exitProgress);
-  const barsExitY = reducedMotion ? 0 : exitProgress * -25;
+  // Coordination Dilemma (.text-intro) scroll-driven glide + scale + sharpen + eyebrow tracking without ever staying dim
+  const introBlockY = reducedMotion ? 0 : (1 - introEase) * 42;
+  const introBlockScale = reducedMotion ? 1 : 0.93 + 0.07 * introEase;
+  const introEyebrowY = reducedMotion ? 0 : (1 - introEase) * 24;
+  const introEyebrowTrackingEm = reducedMotion ? 0.18 : 0.32 - 0.14 * introEase;
+  const introAccentWidthPx = reducedMotion ? 112 : Math.round(introEase * 112);
 
-  // .text-intro rise & entrance in Phase 2
-  const introTextOpacity = reducedMotion ? 1 : Math.min(1, Math.max(0, (p2 - 0.18) / 0.52));
-  const introTextY = reducedMotion ? 0 : (1 - introTextOpacity) * 25;
+  // Initial left/right crimson side aura fades gracefully once user scrolls past initial fold
+  const sideAuraOpacity = reducedMotion ? 0.85 : Math.max(0.22, 1 - p1 * 0.78);
 
   return (
     <section
@@ -511,49 +463,53 @@ export function LandingHero() {
       aria-labelledby="landing-hero-title"
       className="relative overflow-hidden bg-[#000000] pt-[calc(var(--vl-land-header-h)+18px)] text-white"
     >
-      {/* Fixed Full-Viewport Enlighten 17-Bar Side Clusters (--unit = 100vw / 32) */}
+      {/* Initial Flanking Crimson Gradient Auras & Subtle Drifting Telemetry Rails */}
       <div
-        ref={barsContainerRef}
         aria-hidden="true"
-        className="vl-land-bars hidden md:block"
-        style={{
-          opacity: barsExitOpacity,
-          transform: `translate3d(0, ${barsExitY}%, 0)`,
-          visibility: barsExitOpacity <= 0.01 ? "hidden" : "visible",
-        }}
+        style={{ opacity: sideAuraOpacity }}
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[860px] overflow-hidden"
       >
-        {(["left", "right"] as const).map((side) => (
-          <div
-            key={side}
-            className={`vl-land-bar-cluster ${
-              side === "left" ? "vl-land-bar-cluster-left" : "vl-land-bar-cluster-right"
-            }`}
-          >
-            {ENLIGHTEN_BARS.map((bar, idx) => {
-              const curX = bar.x + bar.dx * p1Ease;
-              const curY = bar.y + bar.dy * p1Ease;
-              const curScaleX = bar.shrinkHalf ? 1 - 0.5 * p1Ease : 1;
-              const barOpacity = bar.keep ? 1 : Math.max(0, Math.pow(1 - p1, 2));
-              return (
-                <span
-                  key={idx}
-                  className="vl-land-bar"
-                  style={
-                    {
-                      "--x": curX.toFixed(3),
-                      "--y": curY.toFixed(3),
-                      "--w": bar.w,
-                      opacity: reducedMotion ? 1 : barOpacity,
-                      transform: `scaleX(${reducedMotion ? 1 : curScaleX.toFixed(3)})`,
-                    } as React.CSSProperties
-                  }
-                >
-                  <span data-bar-fill={side} className="vl-land-bar-fill" />
-                </span>
-              );
-            })}
-          </div>
-        ))}
+        {/* Left Crimson Peripheral Glow */}
+        <div
+          className="vl-side-aura absolute -left-24 top-16 h-[560px] w-[360px] rounded-full blur-2xl sm:w-[440px]"
+          style={{
+            background:
+              "radial-gradient(ellipse at 15% 50%, rgba(225, 29, 72, 0.34), rgba(159, 18, 57, 0.14) 48%, transparent 74%)",
+          }}
+        />
+        {/* Right Crimson Peripheral Glow */}
+        <div
+          className="vl-side-aura absolute -right-24 top-20 h-[560px] w-[360px] rounded-full blur-2xl sm:w-[440px]"
+          style={{
+            animationDelay: "-3.2s",
+            background:
+              "radial-gradient(ellipse at 85% 50%, rgba(225, 29, 72, 0.34), rgba(159, 18, 57, 0.14) 48%, transparent 74%)",
+          }}
+        />
+
+        {/* Left & Right Subtle Architectural Laser Telemetry Rails */}
+        <div className="absolute left-[clamp(18px,4.5vw,64px)] top-28 hidden h-[520px] w-px bg-gradient-to-b from-transparent via-[#e11d48]/40 to-transparent md:block">
+          <span className="vl-side-beam-down absolute -left-[1.5px] top-0 block h-24 w-[4px] rounded-full bg-gradient-to-b from-transparent via-[#fb7185] to-transparent shadow-[0_0_16px_rgba(251,113,133,0.9)]" />
+        </div>
+        <div className="absolute left-[clamp(44px,7.5vw,108px)] top-44 hidden h-[380px] w-px bg-gradient-to-b from-transparent via-[#22262c] to-transparent lg:block">
+          <span
+            className="vl-side-beam-up absolute -left-[1px] top-0 block h-16 w-[3px] rounded-full bg-gradient-to-t from-transparent via-[#e11d48]/80 to-transparent"
+            style={{ animationDelay: "-2.6s" }}
+          />
+        </div>
+
+        <div className="absolute right-[clamp(18px,4.5vw,64px)] top-28 hidden h-[520px] w-px bg-gradient-to-b from-transparent via-[#e11d48]/40 to-transparent md:block">
+          <span
+            className="vl-side-beam-up absolute -left-[1.5px] top-0 block h-24 w-[4px] rounded-full bg-gradient-to-t from-transparent via-[#fb7185] to-transparent shadow-[0_0_16px_rgba(251,113,133,0.9)]"
+            style={{ animationDelay: "-1.4s" }}
+          />
+        </div>
+        <div className="absolute right-[clamp(44px,7.5vw,108px)] top-44 hidden h-[380px] w-px bg-gradient-to-b from-transparent via-[#22262c] to-transparent lg:block">
+          <span
+            className="vl-side-beam-down absolute -left-[1px] top-0 block h-16 w-[3px] rounded-full bg-gradient-to-b from-transparent via-[#18f096]/65 to-transparent"
+            style={{ animationDelay: "-4.1s" }}
+          />
+        </div>
       </div>
 
       {/* Top Centered Hero Headline, Larger Subcopy, and Primary Button */}
@@ -601,19 +557,21 @@ export function LandingHero() {
       </div>
 
       {/* Giant Enlighten-Scale Dotted Continent Globe + Staggered Scroll Telemetry HUD */}
-      <div className="relative z-10 mx-auto mt-8 max-w-[1296px] px-4 sm:mt-10">
+      <div className="relative z-30 mx-auto mt-8 max-w-[1296px] px-4 sm:mt-10">
         <div className="relative mx-auto flex min-h-[420px] items-center justify-center sm:min-h-[680px]">
-          {/* Giant 680px Revolving Pixel-Grid Earth Sphere with Enlighten pseudo-pinning */}
+          {/* Giant 680px Revolving Pixel-Grid Earth Sphere bringing itself forward as user scrolls */}
           <div
             data-testid="landing-hero-network"
             data-motion={reducedMotion ? "reduced" : "animated"}
             role="img"
             aria-label="Revolving halftone dot-matrix blood-sharing hospital network globe with H1, H2, and H3 exchange routes"
             style={{
-              transform: reducedMotion ? undefined : `translate3d(0, ${globePseudoPinSvh}svh, 0)`,
+              transform: reducedMotion
+                ? undefined
+                : `translate3d(0, ${globeLiftSvh}svh, 0) scale(${globeScale.toFixed(3)})`,
               opacity: globeOpacity,
             }}
-            className="relative mx-auto flex w-[min(92vw,680px)] shrink-0 items-center justify-center aspect-square will-change-transform"
+            className="relative z-30 mx-auto flex w-[min(92vw,680px)] shrink-0 items-center justify-center aspect-square will-change-transform"
           >
             <canvas
               ref={canvasRef}
@@ -622,24 +580,39 @@ export function LandingHero() {
             />
           </div>
 
-          {/* 4 Staggered Scroll-Synced Floating Perimeter Telemetry HUD Cards */}
+          {/* 4 Beautiful Staggered Kinetic Telemetry Cards Flanking the Rotating Globe */}
           {HERO_TELEMETRY_HUD.map((hud) => {
-            const cardEnter = reducedMotion
-              ? 1
-              : Math.min(1, Math.max(0.28, (p1 + 0.25 - hud.staggerDelay * 0.4) / 0.7));
-            const cardY = reducedMotion ? 0 : (1 - cardEnter) * 24 - exitProgress * 25;
-            const cardScale = reducedMotion ? 1 : 0.94 + cardEnter * 0.06;
-            const cardOpacity = reducedMotion ? 1 : cardEnter * (1 - exitProgress);
+            const rawPhase = Math.min(1, Math.max(0, (p1 - hud.staggerDelay * 0.55) / 0.55));
+            const easedEnter = easeOutExpo(rawPhase);
+            // Smooth exit during Phase 2 scroll-off
+            const opacityVal = reducedMotion ? 1 : easedEnter * (1 - exitProgress);
+            const slideDir = hud.side === "left" ? -1 : 1;
+            const translateX = reducedMotion ? 0 : (1 - easedEnter) * 64 * slideDir;
+            const translateY = reducedMotion ? 0 : (1 - easedEnter) * 28 - exitProgress * 32;
+            const scaleVal = reducedMotion ? 1 : 0.88 + easedEnter * 0.12;
+            const blurPx = reducedMotion ? 0 : (1 - easedEnter) * 8;
+            const lineWidthPct = reducedMotion ? 100 : Math.round(easedEnter * 100);
 
             return (
               <figure
                 key={hud.id}
                 style={{
-                  opacity: cardOpacity,
-                  transform: `translate3d(0, ${cardY}%, 0) scale(${cardScale})`,
+                  opacity: opacityVal,
+                  transform: `translate3d(${translateX.toFixed(1)}px, ${translateY.toFixed(1)}px, 0) scale(${scaleVal.toFixed(3)})`,
+                  filter: blurPx > 0.2 ? `blur(${blurPx.toFixed(1)}px)` : "none",
                 }}
-                className={`${hud.position} w-72 rounded-2xl border border-[#2b303a] bg-[#060709]/92 p-5 backdrop-blur-md shadow-[0_24px_60px_-14px_rgba(0,0,0,0.95)] transition-colors duration-200 hover:border-[#fb7185]/70 will-change-transform`}
+                className={`${hud.position} w-76 overflow-hidden rounded-2xl border border-[#2b303a] bg-[#06080b]/94 p-5 backdrop-blur-xl shadow-[0_28px_70px_-14px_rgba(0,0,0,0.95)] transition-colors duration-200 hover:border-[#fb7185]/75 will-change-transform`}
               >
+                {/* Top animated scroll-lock indicator beam */}
+                <span
+                  aria-hidden="true"
+                  style={{ width: `${lineWidthPct}%` }}
+                  className={`absolute left-0 top-0 block h-[2px] ${
+                    hud.accent === "emerald"
+                      ? "bg-gradient-to-r from-[#10b981] to-[#18f096]"
+                      : "bg-gradient-to-r from-[#e11d48] to-[#fb7185]"
+                  }`}
+                />
                 <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.14em]">
                   <span className={hud.accent === "emerald" ? "text-[#18f096]" : "text-[#fb7185]"}>
                     {hud.code}
@@ -647,7 +620,9 @@ export function LandingHero() {
                   <span
                     aria-hidden="true"
                     className={`h-2 w-2 rounded-full ${
-                      hud.accent === "emerald" ? "bg-[#18f096]" : "bg-[#e11d48]"
+                      hud.accent === "emerald"
+                        ? "bg-[#18f096] shadow-[0_0_10px_#18f096]"
+                        : "bg-[#e11d48] shadow-[0_0_10px_#e11d48]"
                     }`}
                   />
                 </div>
@@ -681,18 +656,28 @@ export function LandingHero() {
       {/* Scroll-Driven Text Intro Band + Bottom Stepped Pixel Horizon */}
       <div
         ref={introTriggerRef}
-        className="text-intro relative z-20 mt-4 flex min-h-[58vh] flex-col justify-between border-t border-[#22262c] bg-[#000000]/92 pt-16 sm:min-h-[68vh] sm:pt-24"
+        className="text-intro relative z-30 mt-4 flex min-h-[54vh] flex-col justify-between border-t border-[#22262c] bg-[#000000] pt-16 sm:min-h-[60vh] sm:pt-24"
       >
         <div
           style={{
-            opacity: introTextOpacity,
-            transform: `translate3d(0, ${introTextY}%, 0)`,
+            transform: `translate3d(0, ${introBlockY.toFixed(1)}px, 0) scale(${introBlockScale.toFixed(3)})`,
           }}
           className="vl-land-frame relative z-10 max-w-4xl pb-20 text-center will-change-transform"
         >
-          <div className="mb-5 font-mono text-xs uppercase tracking-[0.18em] text-[#68707c]">
+          <div
+            style={{
+              transform: `translate3d(0, ${introEyebrowY.toFixed(1)}px, 0)`,
+              letterSpacing: `${introEyebrowTrackingEm.toFixed(3)}em`,
+            }}
+            className="mb-4 font-mono text-xs uppercase text-[#fb7185] will-change-transform"
+          >
             + THE COORDINATION DILEMMA
           </div>
+          <div
+            aria-hidden="true"
+            style={{ width: `${introAccentWidthPx}px` }}
+            className="mx-auto mb-6 h-[2px] bg-gradient-to-r from-[#e11d48] via-[#fb7185] to-[#18f096]"
+          />
           <div
             ref={introWordsRef}
             className="text-balance text-[clamp(1.85rem,4vw,3.35rem)] font-medium leading-[1.15] tracking-[-0.032em]"
@@ -707,7 +692,16 @@ export function LandingHero() {
         </div>
 
         {/* Stepped Pixel Horizon Flare along the bottom edge */}
-        <div aria-hidden="true" className="vl-pixel-horizon h-24 w-full sm:h-32" />
+        <div
+          aria-hidden="true"
+          style={{
+            transform: reducedMotion
+              ? undefined
+              : `translate3d(0, ${((1 - introEase) * 20).toFixed(1)}px, 0) scaleY(${(0.6 + 0.4 * introEase).toFixed(3)})`,
+            opacity: reducedMotion ? 1 : 0.65 + 0.35 * introEase,
+          }}
+          className="vl-pixel-horizon h-24 w-full origin-bottom sm:h-32"
+        />
       </div>
     </section>
   );
