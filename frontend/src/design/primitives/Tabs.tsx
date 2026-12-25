@@ -71,11 +71,12 @@ export function Tabs({
   const activeItem = items.find((item) => item.id === activeId) ?? items[0];
 
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
+    <div className={cn("flex flex-col gap-3.5", className)}>
+      {/* shadcn/ui-inspired segmented pill tablist */}
       <div
         role="tablist"
         aria-label={ariaLabel}
-        className="flex flex-wrap items-center gap-1 border-b border-[var(--vl-divider)]"
+        className="inline-flex flex-wrap items-center gap-1 rounded-[var(--vl-radius-md)] border border-[var(--vl-border)] bg-[var(--vl-bg-subtle)] p-1"
       >
         {items.map((item) => {
           const isSelected = activeItem?.id === item.id;
@@ -98,13 +99,13 @@ export function Tabs({
               onClick={() => selectTab(item.id)}
               onKeyDown={(e) => handleKeyDown(e, item.id)}
               className={cn(
-                "relative inline-flex items-center gap-2 px-3.5 py-2.5 text-sm font-medium cursor-pointer",
-                "transition-colors duration-[var(--vl-transition-fast)]",
-                "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--vl-focus-ring)]",
+                "relative inline-flex items-center gap-1.5 rounded-[calc(var(--vl-radius-md)-2px)] px-3 py-1.5 text-xs font-medium cursor-pointer sm:text-[13px]",
+                "transition-[background-color,color,box-shadow] duration-[var(--vl-transition-fast)]",
+                "focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--vl-focus-ring)]",
                 "disabled:cursor-not-allowed disabled:opacity-45",
                 isSelected
-                  ? "text-[var(--vl-ink-primary)] after:absolute after:inset-x-0 after:bottom-[-1px] after:h-0.5 after:bg-[var(--vl-brand-crimson)]"
-                  : "text-[var(--vl-ink-secondary)] hover:text-[var(--vl-ink-primary)]",
+                  ? "bg-[var(--vl-bg-surface)] text-[var(--vl-ink-primary)] shadow-[var(--vl-shadow-xs)] ring-1 ring-[var(--vl-border)]"
+                  : "text-[var(--vl-ink-secondary)] hover:bg-[var(--vl-bg-surface)]/50 hover:text-[var(--vl-ink-primary)]",
               )}
             >
               <span>{item.label}</span>

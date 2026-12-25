@@ -12,7 +12,13 @@ export const DEFAULT_OG_IMAGE_PATH = "/og-preview.png";
 export const ROUTE_METADATA: readonly RouteMetadataSpec[] = [
   {
     path: "/",
-    title: "VitalLink — Strategic Inter-Hospital Blood Inventory Sharing",
+    title: "VitalLink — When hospitals hold back, shortages can grow.",
+    description:
+      "Model how strategy and uncertain demand shape blood sharing between hospitals using ABO/Rh logic, min-cost flow clearing, and game-theoretic equilibrium analysis.",
+  },
+  {
+    path: "/overview",
+    title: "Workspace Overview · VitalLink",
     description:
       "Academic optimization and game-theory prototype coupling ABO/Rh compatibility logic, min-cost flow clearing, and Nash equilibrium analysis under synthetic demand uncertainty.",
   },
