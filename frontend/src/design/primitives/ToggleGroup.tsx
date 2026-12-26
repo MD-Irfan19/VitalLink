@@ -79,7 +79,7 @@ export function ToggleGroup<T extends string | number>({
       aria-label={ariaLabel}
       aria-disabled={disabled || undefined}
       className={cn(
-        "inline-flex items-center rounded-[var(--vl-radius-sm)] border border-[var(--vl-border)] bg-[var(--vl-bg-subtle)] p-0.5",
+        "inline-flex items-center gap-0.5 rounded-[var(--vl-radius-md)] border border-[var(--vl-border)] bg-[var(--vl-bg-subtle)] p-1",
         disabled && "opacity-60",
         className,
       )}
@@ -108,14 +108,14 @@ export function ToggleGroup<T extends string | number>({
             onClick={() => selectOption(option.value)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             className={cn(
-              "rounded-[calc(var(--vl-radius-sm)-2px)] font-medium tabular-nums select-none cursor-pointer",
-              "transition-[background-color,color,box-shadow] duration-[var(--vl-transition-fast)]",
+              "rounded-[calc(var(--vl-radius-md)-3px)] font-medium tabular-nums select-none cursor-pointer",
+              "transition-[background-color,color,box-shadow,transform] duration-[var(--vl-transition-fast)]",
               "focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--vl-focus-ring)]",
               "disabled:cursor-not-allowed disabled:opacity-45",
               size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-xs sm:text-sm",
               isChecked
                 ? "bg-[var(--vl-brand-crimson)] text-[var(--vl-ink-on-crimson)] shadow-[var(--vl-shadow-xs)]"
-                : "text-[var(--vl-ink-secondary)] hover:text-[var(--vl-ink-primary)]",
+                : "text-[var(--vl-ink-secondary)] hover:bg-[var(--vl-bg-surface)]/70 hover:text-[var(--vl-ink-primary)]",
             )}
           >
             {option.label}

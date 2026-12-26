@@ -218,7 +218,7 @@ test.describe("Phase 8C Scenario Lab & Network View User Journey", () => {
     });
 
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/");
+    await page.goto("/overview");
 
     // 1. Navigate to Scenario Lab via primary nav
     await page

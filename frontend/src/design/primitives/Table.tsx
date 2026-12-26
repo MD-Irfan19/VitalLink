@@ -22,7 +22,7 @@ export function Table({
   return (
     <div
       className={cn(
-        "w-full overflow-x-auto rounded-[var(--vl-radius-lg)] border border-[var(--vl-border)] bg-[var(--vl-bg-surface)]",
+        "w-full overflow-x-auto rounded-[var(--vl-radius-lg)] border border-[var(--vl-border)] bg-[var(--vl-bg-surface)] shadow-[var(--vl-shadow-xs)]",
         containerClassName,
       )}
     >
@@ -41,7 +41,7 @@ export function TableHead({ className, ...props }: HTMLAttributes<HTMLTableSecti
   return (
     <thead
       className={cn(
-        "border-b border-[var(--vl-border)] bg-[var(--vl-bg-subtle)] text-xs font-semibold uppercase tracking-[0.04em] text-[var(--vl-ink-secondary)]",
+        "border-b border-[var(--vl-border)] bg-[var(--vl-bg-subtle)] text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--vl-ink-secondary)]",
         className,
       )}
       {...props}
@@ -59,7 +59,7 @@ export function TableRow({ className, ...props }: HTMLAttributes<HTMLTableRowEle
   return (
     <tr
       className={cn(
-        "transition-colors duration-[var(--vl-transition-fast)] hover:bg-[var(--vl-bg-subtle)]/65",
+        "transition-colors duration-[var(--vl-transition-fast)] hover:bg-[var(--vl-bg-accent)]/30",
         className,
       )}
       {...props}
@@ -75,7 +75,7 @@ export function TableHeaderCell({
   return (
     <th
       scope={scope}
-      className={cn("px-4 py-2.5 font-semibold whitespace-nowrap", className)}
+      className={cn("px-4 py-3 font-semibold whitespace-nowrap", className)}
       {...props}
     />
   );
@@ -85,5 +85,5 @@ export function TableCell({
   className,
   ...props
 }: TdHTMLAttributes<HTMLTableCellElement>) {
-  return <td className={cn("px-4 py-3 align-middle", className)} {...props} />;
+  return <td className={cn("px-4 py-3.5 align-middle", className)} {...props} />;
 }

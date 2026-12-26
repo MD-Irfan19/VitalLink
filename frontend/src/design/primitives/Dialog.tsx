@@ -49,7 +49,7 @@ export function Dialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B131D]/65 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B131D]/65 p-4 backdrop-blur-xs"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
@@ -62,7 +62,7 @@ export function Dialog({
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         className={cn(
-          "w-full max-w-lg rounded-[var(--vl-radius-lg)] border border-[var(--vl-border-strong)] bg-[var(--vl-bg-surface)] text-[var(--vl-ink-primary)] shadow-[var(--vl-shadow-md)]",
+          "w-full max-w-lg rounded-2xl border border-[var(--vl-border-strong)] bg-[var(--vl-bg-surface)] text-[var(--vl-ink-primary)] shadow-[var(--vl-shadow-md)]",
           className,
         )}
       >
@@ -81,6 +81,7 @@ export function Dialog({
             ref={closeButtonRef}
             variant="ghost"
             size="sm"
+            pill
             aria-label="Close dialog"
             onClick={onClose}
             className="h-8 w-8 p-0"
