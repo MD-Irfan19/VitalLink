@@ -6,6 +6,7 @@ export type CardVariant = "default" | "subtle" | "elevated" | "accent";
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   variant?: CardVariant;
+  interactive?: boolean;
 }
 
 const VARIANT_CLASSES: Record<CardVariant, string> = {
@@ -18,12 +19,14 @@ const VARIANT_CLASSES: Record<CardVariant, string> = {
     "bg-[var(--vl-bg-accent)] border border-[color-mix(in_srgb,var(--vl-brand-crimson)_30%,var(--vl-border))]",
 };
 
-export function Card({ variant = "default", className, ...props }: CardProps) {
+export function Card({ variant = "default", interactive = false, className, ...props }: CardProps) {
   return (
     <div
       className={cn(
         "rounded-[var(--vl-radius-lg)] text-[var(--vl-ink-primary)]",
         VARIANT_CLASSES[variant],
+        interactive &&
+          "transition-[transform,border-color,box-shadow] duration-[var(--vl-transition-base)] hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--vl-brand-crimson)_42%,var(--vl-border))] hover:shadow-[var(--vl-shadow-md)]",
         className,
       )}
       {...props}

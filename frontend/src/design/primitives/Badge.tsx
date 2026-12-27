@@ -9,6 +9,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant;
   size?: BadgeSize;
   dot?: boolean;
+  pulse?: boolean;
 }
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
@@ -34,6 +35,7 @@ export function Badge({
   variant = "neutral",
   size = "sm",
   dot = false,
+  pulse = false,
   className,
   children,
   ...props
@@ -41,7 +43,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-[var(--vl-radius-pill)] border font-medium whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-[var(--vl-radius-pill)] border font-medium whitespace-nowrap transition-colors duration-[var(--vl-transition-fast)]",
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         className,
@@ -49,10 +51,12 @@ export function Badge({
       {...props}
     >
       {dot && (
-        <span
-          aria-hidden="true"
-          className="h-1.5 w-1.5 rounded-full bg-current opacity-85"
-        />
+        <span className="relative inline-flex h-1.5 w-1.5 shrink-0" aria-hidden="true">
+          {pulse && (
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-60" />
+          )}
+          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-current opacity-90" />
+        </span>
       )}
       {children}
     </span>

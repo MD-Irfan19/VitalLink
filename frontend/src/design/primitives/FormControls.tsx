@@ -38,14 +38,14 @@ export function Input({
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={cn(
-          "h-9 w-full rounded-[var(--vl-radius-sm)] border bg-[var(--vl-bg-surface)] px-3 text-sm text-[var(--vl-ink-primary)]",
+          "h-9.5 w-full rounded-[var(--vl-radius-md)] border bg-[var(--vl-bg-surface)] px-3 text-sm text-[var(--vl-ink-primary)] shadow-[var(--vl-shadow-xs)]",
           "placeholder:text-[var(--vl-ink-muted)]",
-          "transition-[border-color,box-shadow] duration-[var(--vl-transition-fast)]",
-          "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--vl-focus-ring)]",
+          "transition-[border-color,box-shadow,background-color] duration-[var(--vl-transition-fast)]",
+          "focus-visible:border-[var(--vl-brand-crimson)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--vl-focus-ring)]",
           "disabled:cursor-not-allowed disabled:bg-[var(--vl-bg-subtle)] disabled:opacity-60",
           error
             ? "border-[var(--vl-danger-border)]"
-            : "border-[var(--vl-border-strong)] hover:border-[var(--vl-brand-crimson)]",
+            : "border-[var(--vl-border-strong)] hover:border-[var(--vl-brand-crimson)]/70",
           className,
         )}
         {...props}
@@ -108,13 +108,13 @@ export function Select({
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={cn(
-          "h-9 w-full rounded-[var(--vl-radius-sm)] border bg-[var(--vl-bg-surface)] px-3 text-sm text-[var(--vl-ink-primary)]",
-          "transition-[border-color,box-shadow] duration-[var(--vl-transition-fast)]",
-          "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--vl-focus-ring)]",
+          "h-9.5 w-full rounded-[var(--vl-radius-md)] border bg-[var(--vl-bg-surface)] px-3 text-sm text-[var(--vl-ink-primary)] shadow-[var(--vl-shadow-xs)]",
+          "transition-[border-color,box-shadow,background-color] duration-[var(--vl-transition-fast)]",
+          "focus-visible:border-[var(--vl-brand-crimson)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--vl-focus-ring)]",
           "disabled:cursor-not-allowed disabled:bg-[var(--vl-bg-subtle)] disabled:opacity-60",
           error
             ? "border-[var(--vl-danger-border)]"
-            : "border-[var(--vl-border-strong)] hover:border-[var(--vl-brand-crimson)]",
+            : "border-[var(--vl-border-strong)] hover:border-[var(--vl-brand-crimson)]/70",
           className,
         )}
         {...props}

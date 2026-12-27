@@ -325,9 +325,9 @@ export function RbcHeroAnimation({ className }: RbcHeroAnimationProps) {
           {/* Hospital A: Compatible surplus & offer decision */}
           <g>
             <rect
-              x="16"
+              x="10"
               y="56"
-              width="102"
+              width="114"
               height="52"
               rx="8"
               fill="var(--vl-bg-surface)"
@@ -357,7 +357,7 @@ export function RbcHeroAnimation({ className }: RbcHeroAnimationProps) {
               x="67"
               y="101"
               textAnchor="middle"
-              fontSize="8.8"
+              fontSize="7.6"
               fontFamily="var(--vl-font-mono)"
               fill="var(--vl-brand-crimson-text)"
             >
@@ -368,9 +368,9 @@ export function RbcHeroAnimation({ className }: RbcHeroAnimationProps) {
           {/* Hospital B: Uncertain demand surge */}
           <g>
             <rect
-              x="302"
+              x="296"
               y="56"
-              width="102"
+              width="114"
               height="52"
               rx="8"
               fill="var(--vl-bg-surface)"
@@ -400,7 +400,7 @@ export function RbcHeroAnimation({ className }: RbcHeroAnimationProps) {
               x="353"
               y="101"
               textAnchor="middle"
-              fontSize="8.8"
+              fontSize="7.6"
               fontFamily="var(--vl-font-mono)"
               fill="var(--vl-warning-fg)"
             >
@@ -411,9 +411,9 @@ export function RbcHeroAnimation({ className }: RbcHeroAnimationProps) {
           {/* Hospital C: Reserve buffer & strategic trade-off */}
           <g>
             <rect
-              x="156"
+              x="150"
               y="188"
-              width="112"
+              width="124"
               height="54"
               rx="8"
               fill="var(--vl-bg-surface)"
@@ -443,7 +443,7 @@ export function RbcHeroAnimation({ className }: RbcHeroAnimationProps) {
               x="212"
               y="233"
               textAnchor="middle"
-              fontSize="8.8"
+              fontSize="7.8"
               fontFamily="var(--vl-font-mono)"
               fill="var(--vl-ink-muted)"
             >

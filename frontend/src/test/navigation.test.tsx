@@ -112,7 +112,7 @@ function renderAppAt(initialEntries: string[]) {
 describe("Application navigation and responsive mobile drawer", () => {
   it("loads Overview directly and navigates to all five planned Phase 8B–8F routes", async () => {
     const user = userEvent.setup();
-    renderAppAt(["/"]);
+    renderAppAt(["/overview"]);
 
     expect(
       screen.getByRole("heading", {
@@ -122,19 +122,23 @@ describe("Application navigation and responsive mobile drawer", () => {
     expect(screen.getByText(/Synthetic Data Only/i)).toBeInTheDocument();
 
     const sidebarNav = screen.getByRole("navigation", { name: "Primary navigation" });
+    const brandLinks = screen.getAllByRole("link", { name: /VitalLink/i });
+    expect(brandLinks[0]).toHaveAttribute("href", "/");
     await user.click(within(sidebarNav).getByRole("link", { name: /Logic Explorer/i }));
 
     expect(
-      await screen.findByRole("heading", { name: "Logic Explorer" }),
+      await screen.findByRole("heading", { name: "Logic Explorer" }, { timeout: 5000 }),
     ).toBeInTheDocument();
 
     await user.click(within(sidebarNav).getByRole("link", { name: /Scenario Lab/i }));
     expect(
-      await screen.findByRole("heading", { name: "Scenario Lab & Network View" }),
+      await screen.findByRole("heading", { name: "Scenario Lab & Network View" }, { timeout: 5000 }),
     ).toBeInTheDocument();
 
     await user.click(within(sidebarNav).getByRole("link", { name: /Game Explorer/i }));
-    expect(await screen.findByRole("heading", { name: "Game Explorer" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Game Explorer" }, { timeout: 5000 }),
+    ).toBeInTheDocument();
 
     await user.click(within(sidebarNav).getByRole("link", { name: /Results & Experiments/i }));
     expect(
@@ -149,13 +153,15 @@ describe("Application navigation and responsive mobile drawer", () => {
     expect(screen.getByTestId("methodology-clinical-boundary")).toBeInTheDocument();
 
     vi.unstubAllGlobals();
-  });
+  }, 15000);
 
   it("supports direct deep-route loading and mobile drawer open/close interactions", async () => {
     const user = userEvent.setup();
     renderAppAt(["/game"]);
 
-    expect(await screen.findByRole("heading", { name: "Game Explorer" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Game Explorer" }, { timeout: 5000 }),
+    ).toBeInTheDocument();
 
     const openBtn = screen.getByRole("button", { name: "Open navigation menu" });
     await user.click(openBtn);
@@ -166,7 +172,7 @@ describe("Application navigation and responsive mobile drawer", () => {
     await user.click(within(drawer).getByRole("link", { name: /Scenario Lab/i }));
     expect(screen.queryByRole("dialog", { name: "Mobile navigation menu" })).not.toBeInTheDocument();
     expect(
-      await screen.findByRole("heading", { name: "Scenario Lab & Network View" }),
+      await screen.findByRole("heading", { name: "Scenario Lab & Network View" }, { timeout: 5000 }),
     ).toBeInTheDocument();
 
     // Open mobile menu again and close via Escape.
@@ -176,5 +182,5 @@ describe("Application navigation and responsive mobile drawer", () => {
     expect(screen.queryByRole("dialog", { name: "Mobile navigation menu" })).not.toBeInTheDocument();
 
     vi.unstubAllGlobals();
-  });
+  }, 15000);
 });

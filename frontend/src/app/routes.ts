@@ -13,7 +13,7 @@ export interface NavRouteSpec {
 export const APP_ROUTES: readonly NavRouteSpec[] = [
   {
     id: "overview",
-    path: "/",
+    path: "/overview",
     label: "Overview",
     shortLabel: "Overview",
     stage: "8A",

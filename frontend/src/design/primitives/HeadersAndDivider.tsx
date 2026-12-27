@@ -20,18 +20,19 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        "flex flex-col gap-3 border-b border-[var(--vl-divider)] pb-5 sm:flex-row sm:items-end sm:justify-between",
+        "relative flex flex-col gap-3.5 border-b border-[var(--vl-divider)] pb-5 sm:flex-row sm:items-end sm:justify-between",
+        "after:pointer-events-none after:absolute after:bottom-[-1px] after:left-0 after:h-[2px] after:w-16 after:rounded-full after:bg-[var(--vl-brand-crimson)]",
         className,
       )}
       {...props}
     >
-      <div className="min-w-0 space-y-1.5">
+      <div className="min-w-0 space-y-2">
         {eyebrow && (
-          <div className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--vl-brand-crimson-text)]">
+          <div className="inline-flex items-center gap-1.5 rounded-[var(--vl-radius-pill)] border border-[color-mix(in_srgb,var(--vl-brand-crimson)_28%,var(--vl-border))] bg-[var(--vl-bg-accent)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--vl-brand-crimson-text)]">
             {eyebrow}
           </div>
         )}
-        <h1 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--vl-ink-primary)] sm:text-[1.75rem] sm:leading-tight">
+        <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[var(--vl-ink-primary)] sm:text-[1.85rem] sm:leading-tight">
           {title}
         </h1>
         {description && (
@@ -63,7 +64,7 @@ export function SectionHeader({
       className={cn("flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between", className)}
       {...props}
     >
-      <div className="min-w-0 space-y-0.5">
+      <div className="min-w-0 space-y-0.5 border-l-2 border-[var(--vl-brand-crimson)]/75 pl-3">
         <h2 className="text-lg font-semibold tracking-[-0.015em] text-[var(--vl-ink-primary)]">
           {title}
         </h2>
@@ -85,7 +86,7 @@ export function Divider({ label, className, ...props }: DividerProps) {
     return (
       <div className={cn("flex items-center gap-3", className)} role="separator">
         <span className="h-px flex-1 bg-[var(--vl-divider)]" />
-        <span className="text-xs font-medium uppercase tracking-wider text-[var(--vl-ink-muted)]">
+        <span className="rounded-[var(--vl-radius-pill)] border border-[var(--vl-border)] bg-[var(--vl-bg-surface)] px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--vl-ink-muted)]">
           {label}
         </span>
         <span className="h-px flex-1 bg-[var(--vl-divider)]" />

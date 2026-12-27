@@ -218,7 +218,7 @@ test.describe("Phase 8E Results & Repeated Game Explorer", () => {
     });
 
     await page.setViewportSize({ width: 1280, height: 860 });
-    await page.goto("/");
+    await page.goto("/overview");
 
     // Journey 1: Navigate to /results & inspect mechanism comparison + CIs
     await page

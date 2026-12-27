@@ -69,7 +69,7 @@ test.describe("Phase 8D Game Explorer User Journey", () => {
     });
 
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/");
+    await page.goto("/overview");
 
     // 1. Navigate to Game Explorer
     await page
