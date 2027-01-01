@@ -42,6 +42,27 @@ test.describe("Enlighten-Aligned / Standalone Landing Page", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
 
+    // Light-first default visual surface (#f7f6f3 -> rgb(247, 246, 243)), switching to dark (#000000) and persisting across reload
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    const lightBg = await page
+      .locator(".vl-landing-root")
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(lightBg).toBe("rgb(247, 246, 243)");
+
+    await page.getByRole("button", { name: "Switch to dark theme" }).first().click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    const darkBg = await page
+      .locator(".vl-landing-root")
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(darkBg).toBe("rgb(0, 0, 0)");
+
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator(".vl-landing-root")).toHaveCSS("background-color", "rgb(0, 0, 0)");
+    await page.getByRole("button", { name: "Switch to light theme" }).first().click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
     // Must NOT show AppShell primary navigation
     await expect(
       page.getByRole("navigation", { name: "Primary navigation" }),

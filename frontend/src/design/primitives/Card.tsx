@@ -26,7 +26,7 @@ export function Card({ variant = "default", interactive = false, className, ...p
         "rounded-[var(--vl-radius-lg)] text-[var(--vl-ink-primary)]",
         VARIANT_CLASSES[variant],
         interactive &&
-          "transition-[transform,border-color,box-shadow] duration-[var(--vl-transition-base)] hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--vl-brand-crimson)_42%,var(--vl-border))] hover:shadow-[var(--vl-shadow-md)]",
+          "transition-[border-color,background-color,box-shadow] duration-[var(--vl-transition-fast)] hover:border-[var(--vl-border-strong)] hover:bg-[var(--vl-bg-elevated)]/60",
         className,
       )}
       {...props}

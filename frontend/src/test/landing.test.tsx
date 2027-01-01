@@ -84,6 +84,11 @@ describe("Enlighten-structured / standalone landing page", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Explore the Platform/i })).toBeInTheDocument();
     expect(screen.getByTestId("landing-hero-network")).toHaveAttribute("data-motion", "animated");
+    const h1Btn = screen.getByRole("button", { name: /H1 · North Metro/i });
+    expect(h1Btn).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(h1Btn);
+    expect(h1Btn).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText(/O- Surplus \(\+14u\)/i)).toBeInTheDocument();
 
     // Intro band
     expect(screen.getByRole("heading", { name: "Check compatibility" })).toBeInTheDocument();
@@ -133,9 +138,11 @@ describe("Enlighten-structured / standalone landing page", () => {
     const user = userEvent.setup();
 
     render(
-      <MemoryRouter initialEntries={["/"]}>
-        <LandingPage />
-      </MemoryRouter>,
+      <ThemeProvider initialTheme="light">
+        <MemoryRouter initialEntries={["/"]}>
+          <LandingPage />
+        </MemoryRouter>
+      </ThemeProvider>,
     );
 
     const nav = screen.getByRole("navigation", { name: "Landing navigation" });
@@ -173,9 +180,11 @@ describe("Enlighten-structured / standalone landing page", () => {
     const user = userEvent.setup();
 
     render(
-      <MemoryRouter initialEntries={["/"]}>
-        <LandingPage />
-      </MemoryRouter>,
+      <ThemeProvider initialTheme="light">
+        <MemoryRouter initialEntries={["/"]}>
+          <LandingPage />
+        </MemoryRouter>
+      </ThemeProvider>,
     );
 
     const logicTab = screen.getByRole("tab", { name: /Compatibility Logic/i });
@@ -214,12 +223,14 @@ describe("Enlighten-structured / standalone landing page", () => {
     vi.useFakeTimers();
 
     const { unmount } = render(
-      <MemoryRouter initialEntries={["/"]}>
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/overview" element={<div data-testid="app-overview">Workspace Overview</div>} />
-        </Routes>
-      </MemoryRouter>,
+      <ThemeProvider initialTheme="light">
+        <MemoryRouter initialEntries={["/"]}>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/overview" element={<div data-testid="app-overview">Workspace Overview</div>} />
+          </Routes>
+        </MemoryRouter>
+      </ThemeProvider>,
     );
 
     const stage = screen.getByTestId("landing-cta-stage");
@@ -258,12 +269,14 @@ describe("Enlighten-structured / standalone landing page", () => {
     const user = userEvent.setup();
 
     const { unmount } = render(
-      <MemoryRouter initialEntries={["/"]}>
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/overview" element={<div data-testid="app-overview">Workspace Overview</div>} />
-        </Routes>
-      </MemoryRouter>,
+      <ThemeProvider initialTheme="light">
+        <MemoryRouter initialEntries={["/"]}>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/overview" element={<div data-testid="app-overview">Workspace Overview</div>} />
+          </Routes>
+        </MemoryRouter>
+      </ThemeProvider>,
     );
 
     expect(screen.getByTestId("landing-hero-network")).toHaveAttribute("data-motion", "reduced");
@@ -273,12 +286,14 @@ describe("Enlighten-structured / standalone landing page", () => {
 
     unmount();
     render(
-      <MemoryRouter initialEntries={["/"]}>
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/overview" element={<div data-testid="app-overview">Workspace Overview</div>} />
-        </Routes>
-      </MemoryRouter>,
+      <ThemeProvider initialTheme="light">
+        <MemoryRouter initialEntries={["/"]}>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/overview" element={<div data-testid="app-overview">Workspace Overview</div>} />
+          </Routes>
+        </MemoryRouter>
+      </ThemeProvider>,
     );
 
     await user.click(screen.getByRole("link", { name: /Get Started/i }));
@@ -306,11 +321,28 @@ describe("Enlighten-structured / standalone landing page", () => {
       { timeout: 5000 },
     );
     expect(document.documentElement).toHaveAttribute("data-theme", "light");
+    expect(document.documentElement).not.toHaveClass("dark");
 
     await user.click(toggleButtons[0]!);
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    expect(document.documentElement).toHaveClass("dark");
+    expect(window.localStorage.getItem("vitallink-theme")).toBe("dark");
     expect(
       screen.getAllByRole("button", { name: "Switch to light theme" }).length,
     ).toBeGreaterThan(0);
+
+    // Navigating via Get Started carries the stored dark theme into the dashboard
+    await user.click(screen.getByRole("link", { name: /Get Started/i }));
+    expect(
+      await screen.findByRole(
+        "heading",
+        {
+          name: "When hospitals share blood inventory, cooperation becomes an optimization problem.",
+        },
+        { timeout: 5000 },
+      ),
+    ).toBeInTheDocument();
+    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    expect(window.localStorage.getItem("vitallink-theme")).toBe("dark");
   });
 });

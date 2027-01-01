@@ -3,12 +3,14 @@ import {
   ArrowRight,
   ArrowUpRight,
   BarChart3,
-  BookOpen,
   CheckCircle2,
+  Droplet,
   GitBranch,
   Grid2x2,
   Info,
   Layers,
+  Link2,
+  Maximize2,
   Network,
   Pause,
   Play,
@@ -43,6 +45,7 @@ import {
   Tabs,
   Tooltip,
 } from "@/design/primitives";
+import heroRbcImg from "@/assets/hero-rbc.jpg";
 import { useAnimeEntrance } from "@/lib/useAnimeMotion";
 import { useScrollReveal } from "@/lib/useScrollReveal";
 import { RbcHeroAnimation } from "./components/RbcHeroAnimation";
@@ -81,11 +84,75 @@ const RESEARCH_STREAM_ITEMS = [
 ] as const;
 
 const HERO_KPI_TILES = [
-  { label: "Compatibility Space", value: "27 / 64", sub: "Valid ABO/Rh pairs", tone: "crimson" },
-  { label: "MILP Cross-Check", value: "500 / 500", sub: "Exact flow matches", tone: "teal" },
-  { label: "3-Hospital Profiles", value: "27 States", sub: "{0, 0.5, 1}^3 grid", tone: "crimson" },
-  { label: "Allocation Policies", value: "M0 – M3", sub: "Autarky to optimal", tone: "teal" },
+  {
+    label: "Compatibility Space",
+    value: "27 / 64",
+    sub: "Valid ABO/Rh pairs",
+    to: "/logic",
+    icon: Droplet,
+    iconColor: "text-[var(--vl-brand-crimson-text)]",
+    stroke: "#E11D48",
+    sparkPath: "M2 22 C 18 19, 28 11, 44 14 C 58 17, 70 8, 88 12",
+  },
+  {
+    label: "MILP Cross-Check",
+    value: "500 / 500",
+    sub: "Exact flow matches",
+    to: "/results",
+    icon: Link2,
+    iconColor: "text-[var(--vl-success-fg)]",
+    stroke: "#10B981",
+    sparkPath: "M2 20 C 16 20, 30 16, 44 13 C 60 10, 72 15, 88 7",
+  },
+  {
+    label: "3-Hospital Profiles",
+    value: "27 States",
+    sub: "{0, 0.5, 1}^3 grid",
+    to: "/game",
+    icon: Layers,
+    iconColor: "text-[var(--vl-info-fg)]",
+    stroke: "#8B5CF6",
+    sparkPath: "M2 18 C 18 14, 30 22, 46 15 C 62 8, 74 16, 88 11",
+  },
+  {
+    label: "Allocation Policies",
+    value: "M0 → M3",
+    sub: "Autarky to optimal",
+    to: "/lab",
+    icon: Scale,
+    iconColor: "text-[var(--vl-warning-fg)]",
+    stroke: "#3B82F6",
+    sparkPath: "M2 21 C 18 17, 32 19, 48 14 C 64 9, 76 14, 88 9",
+  },
 ] as const;
+
+const ROUTE_MODEL_FOCUS: Record<string, string> = {
+  logic: "Model 1 · Logic",
+  lab: "Model 2 · Flow",
+  game: "Models 3–4 · Game",
+  results: "Model 5 · E1–E7",
+  methodology: "Models 1–5 · Spec",
+};
+
+function HeroBloodVisual() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-y-0 right-0 w-3/5 overflow-hidden sm:w-1/2"
+    >
+      <img
+        src={heroRbcImg}
+        alt=""
+        className="h-full w-full object-cover object-center opacity-22 mix-blend-multiply dark:opacity-85 dark:mix-blend-normal"
+        style={{
+          maskImage: "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.65) 35%, black 75%)",
+          WebkitMaskImage:
+            "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.65) 35%, black 75%)",
+        }}
+      />
+    </div>
+  );
+}
 
 const APPROACH_LAYERS = [
   {
@@ -270,119 +337,60 @@ export function OverviewPage() {
 
   return (
     <div ref={heroContainerRef} className="space-y-10">
-      {/* Stage A Hero: ArcUI Dot-Matrix Bento Spotlight + Planes UI Telemetry Strip + Network Console */}
-      <Card
+      {/* Top Hero + 4 KPI Cards (left) & Network Stream Console (right) */}
+      <div
         data-overview-hero
-        variant="elevated"
-        className="vl-dot-grid relative overflow-hidden rounded-3xl border-[var(--vl-border-strong)]/70 shadow-[var(--vl-shadow-md)]"
+        className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(360px,1fr)] lg:items-stretch"
       >
-        {/* Multi-layered ArcUI & Complementary Aura */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -right-20 -top-24 h-88 w-88 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--vl-brand-crimson)_18%,transparent)_0%,transparent_70%)] blur-2xl" />
-          <div className="absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--vl-brand-teal)_16%,transparent)_0%,transparent_70%)] blur-2xl" />
-          <svg
-            viewBox="0 0 800 400"
-            className="absolute inset-0 h-full w-full opacity-35"
-            preserveAspectRatio="xMidYMid slice"
+        <div className="flex flex-col gap-4">
+          <Card
+            variant="elevated"
+            className="relative flex flex-1 flex-col justify-between overflow-hidden rounded-2xl border-[var(--vl-border)]"
           >
-            <g transform="translate(560 200) rotate(-12)">
-              <ellipse
-                cx="0"
-                cy="0"
-                rx="220"
-                ry="88"
-                fill="none"
-                stroke="var(--vl-brand-crimson)"
-                strokeOpacity="0.26"
-                strokeWidth="1"
-                className="vl-orbital-ring"
-              />
-              <ellipse
-                cx="0"
-                cy="0"
-                rx="300"
-                ry="124"
-                fill="none"
-                stroke="var(--vl-brand-teal)"
-                strokeOpacity="0.22"
-                strokeDasharray="4 6"
-                strokeWidth="1"
-                className="vl-orbital-ring-reverse"
-              />
-            </g>
-          </svg>
-        </div>
+            <HeroBloodVisual />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--vl-bg-surface)] via-[var(--vl-bg-surface)]/92 to-transparent"
+            />
+            <header className="relative flex flex-1 flex-col justify-between gap-6 p-6 sm:p-7">
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--vl-brand-crimson-text)]">
+                    <span className="h-[2px] w-4 bg-[var(--vl-brand-crimson)]" aria-hidden="true" />
+                    <span>VitalLink Research Platform</span>
+                  </span>
+                  <Badge variant="neutral" size="sm">
+                    Academic Prototype
+                  </Badge>
+                  <Badge variant="warning" size="sm" dot>
+                    Synthetic Data Only
+                  </Badge>
+                </div>
 
-        <div className="relative grid lg:grid-cols-[minmax(0,1.3fr)_minmax(360px,1fr)] lg:items-stretch">
-          <header className="flex flex-col justify-between gap-6 p-6 sm:p-9">
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--vl-border-strong)] bg-[var(--vl-bg-surface)] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--vl-brand-crimson-text)] shadow-[var(--vl-shadow-xs)]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--vl-brand-crimson)]" aria-hidden="true" />
-                  <span>VitalLink Research Platform</span>
-                </span>
-                <Badge variant="neutral">Academic Prototype</Badge>
-                <Badge variant="warning" dot>
-                  Synthetic Data Only
-                </Badge>
+                <h1 className="max-w-2xl text-2xl font-bold tracking-[-0.03em] text-[var(--vl-ink-primary)] sm:text-[2.2rem] sm:leading-[1.12]">
+                  When hospitals share blood inventory, cooperation becomes an{" "}
+                  <span className="text-[var(--vl-brand-crimson-text)]">optimization</span> problem.
+                </h1>
+
+                <p className="max-w-2xl text-sm leading-relaxed text-[var(--vl-ink-secondary)]">
+                  Hospitals manage blood stock independently under uncertain demand. Shortages can
+                  hit one facility even while another holds compatible surplus—yet offering units
+                  today increases a donor hospital&apos;s own future shortage exposure. VitalLink
+                  couples ABO/Rh compatibility logic, min-cost flow clearing, and game-theoretic
+                  analysis to test when strategic sharing works.
+                </p>
               </div>
 
-              <h1 className="text-2xl font-bold tracking-[-0.035em] text-[var(--vl-ink-primary)] sm:text-[2.35rem] sm:leading-[1.1]">
-                When hospitals share blood inventory, cooperation becomes an optimization problem.
-              </h1>
-
-              <p className="max-w-2xl text-sm leading-relaxed text-[var(--vl-ink-secondary)] sm:text-[0.95rem]">
-                Hospitals manage blood stock independently under uncertain demand. Shortages can hit
-                one facility even while another holds compatible surplus—yet offering units today
-                increases a donor hospital&apos;s own future shortage exposure. VitalLink couples
-                ABO/Rh compatibility logic, min-cost flow clearing, and game-theoretic analysis to
-                test when strategic sharing works.
-              </p>
-
-              {/* Planes UI 4-Cell Micro Telemetry Strip */}
-              <div className="grid grid-cols-2 gap-2.5 pt-2 sm:grid-cols-4">
-                {HERO_KPI_TILES.map((kpi) => (
-                  <div
-                    key={kpi.label}
-                    className="rounded-xl border border-[var(--vl-border)] bg-[var(--vl-bg-surface)]/90 px-3 py-2.5 shadow-[var(--vl-shadow-xs)] backdrop-blur-xs"
-                  >
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--vl-ink-muted)]">
-                      {kpi.label}
-                    </div>
-                    <div
-                      className={`mt-1 font-mono text-sm font-bold tabular-nums ${
-                        kpi.tone === "teal"
-                          ? "text-[var(--vl-brand-teal)]"
-                          : "text-[var(--vl-brand-crimson-text)]"
-                      }`}
-                    >
-                      {kpi.value}
-                    </div>
-                    <div className="text-[11px] text-[var(--vl-ink-secondary)]">{kpi.sub}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-3 pt-1">
-              {/* Uiverse Kinetic Glow Pill + Orbiting Satellite Arrow CTA */}
-              <div className="flex flex-wrap items-center gap-3">
-                <Link to="/methodology" className="group inline-flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link to="/methodology">
                   <Button
                     variant="primary"
                     size="lg"
                     pill
-                    className="vl-uiverse-pill-glow"
-                    rightIcon={<BookOpen className="h-4 w-4" aria-hidden="true" />}
+                    rightIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
                   >
                     Explore the Model
                   </Button>
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[var(--vl-brand-deep)] to-[var(--vl-brand-crimson)] text-[var(--vl-ink-on-deep)] shadow-[0_6px_16px_rgba(180,35,58,0.3)] ring-1 ring-white/20 transition-transform duration-200 group-hover:scale-105 group-hover:rotate-12"
-                  >
-                    <ArrowUpRight className="h-4 w-4" />
-                  </span>
                 </Link>
 
                 <Link to="/lab">
@@ -390,41 +398,102 @@ export function OverviewPage() {
                     variant="secondary"
                     size="lg"
                     pill
-                    className="backdrop-blur-xs"
-                    rightIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                    leftIcon={<SlidersHorizontal className="h-4 w-4" aria-hidden="true" />}
                   >
                     Open the Scenario Lab
                   </Button>
                 </Link>
               </div>
-              <p className="text-xs text-[var(--vl-ink-muted)]">
-                Academic optimization and game-theory prototype built strictly on synthetic PRBC
-                data; not a clinical transfusion or hospital management system.
-              </p>
-            </div>
-          </header>
+            </header>
+          </Card>
 
-          {/* Right Instrumentation Console Frame around RBC Flow Hero Visual */}
-          <div className="flex flex-col justify-between border-t border-[var(--vl-divider)] bg-[var(--vl-bg-surface)]/80 backdrop-blur-md lg:border-l lg:border-t-0">
-            <div className="flex items-center justify-between border-b border-[var(--vl-divider)] px-5 py-3">
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-[var(--vl-brand-crimson)]" aria-hidden="true" />
-                <span className="h-2 w-2 rounded-full bg-[var(--vl-brand-amber)]" aria-hidden="true" />
-                <span className="h-2 w-2 rounded-full bg-[var(--vl-brand-teal)]" aria-hidden="true" />
-                <span className="ml-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--vl-ink-muted)]">
-                  Network Stream Console
-                </span>
-              </div>
+          {/* 4 Research Metric Cards matching the reference hierarchy */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {HERO_KPI_TILES.map((kpi) => {
+              const Icon = kpi.icon;
+              return (
+                <Link
+                  key={kpi.label}
+                  to={kpi.to}
+                  className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vl-focus-ring)]"
+                >
+                  <Card
+                    interactive
+                    className="relative flex h-full flex-col justify-between overflow-hidden rounded-xl border-[var(--vl-border)] p-4"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <Icon className={`h-4 w-4 shrink-0 ${kpi.iconColor}`} aria-hidden="true" />
+                        <span className="text-[11px] font-medium leading-tight text-[var(--vl-ink-secondary)]">
+                          {kpi.label}
+                        </span>
+                      </div>
+                      <ArrowUpRight
+                        className="h-3.5 w-3.5 shrink-0 text-[var(--vl-ink-muted)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--vl-ink-primary)]"
+                        aria-hidden="true"
+                      />
+                    </div>
+
+                    <div className="mt-3">
+                      <div className="font-mono text-lg font-bold tracking-tight text-[var(--vl-ink-primary)] tabular-nums sm:text-xl">
+                        {kpi.value}
+                      </div>
+                      <div className="mt-0.5 truncate text-[11px] text-[var(--vl-ink-muted)]">
+                        {kpi.sub}
+                      </div>
+                    </div>
+
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 90 26"
+                      className="mt-2 h-6 w-full opacity-70"
+                      preserveAspectRatio="none"
+                    >
+                      <path
+                        d={kpi.sparkPath}
+                        fill="none"
+                        stroke={kpi.stroke}
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </Card>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Right Instrumentation Console Frame around RBC Flow Hero Visual */}
+        <Card
+          variant="default"
+          className="flex flex-col justify-between overflow-hidden rounded-2xl border-[var(--vl-border)]"
+        >
+          <div className="flex items-center justify-between border-b border-[var(--vl-divider)] px-5 py-3.5">
+            <div className="flex items-center gap-2">
+              <Network className="h-4 w-4 text-[var(--vl-brand-crimson-text)]" aria-hidden="true" />
+              <span className="text-sm font-semibold text-[var(--vl-ink-primary)]">
+                Network Stream Console
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
               <Badge variant="neutral" size="sm">
                 3-Hospital Loop
               </Badge>
-            </div>
-            <div className="flex flex-1 items-center p-4 sm:p-5">
-              <RbcHeroAnimation />
+              <Link
+                to="/lab"
+                aria-label="Open network in Scenario Lab"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--vl-border)] bg-[var(--vl-bg-subtle)] text-[var(--vl-ink-secondary)] transition-colors hover:border-[var(--vl-border-strong)] hover:text-[var(--vl-ink-primary)]"
+              >
+                <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
             </div>
           </div>
-        </div>
-      </Card>
+          <div className="flex flex-1 items-center p-4 sm:p-5">
+            <RbcHeroAnimation />
+          </div>
+        </Card>
+      </div>
 
       {/* Uiverse / ArcUI Masked Kinetic Research Question Ticker */}
       <section aria-label="Research inquiry highlights" className="space-y-3">
@@ -689,7 +758,7 @@ export function OverviewPage() {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge variant="neutral">Phase {mod.stage}</Badge>
+                  <Badge variant="neutral">{ROUTE_MODEL_FOCUS[mod.id] ?? "Module"}</Badge>
                 </TableCell>
                 <TableCell className="text-xs text-[var(--vl-ink-secondary)]">
                   {mod.dataPath}

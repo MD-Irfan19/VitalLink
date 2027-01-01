@@ -1,26 +1,84 @@
 .vl-landing-root {
-  --vl-land-bg: #000000;
-  --vl-land-surface: #07080a;
-  --vl-land-surface-elevated: #0d1015;
-  --vl-land-grid: #22262c;
-  --vl-land-grid-strong: #323842;
-  --vl-land-ink: #ffffff;
-  --vl-land-ink-secondary: #a1a8b3;
-  --vl-land-ink-muted: #68707c;
-  --vl-land-crimson: #e11d48;
-  --vl-land-crimson-deep: #be123c;
-  --vl-land-crimson-bright: #fb7185;
-  --vl-land-emerald: #10b981;
-  --vl-land-emerald-bright: #18f096;
+  --vl-land-bg: #f7f6f3;
+  --vl-land-surface: var(--vl-bg-surface);
+  --vl-land-surface-elevated: var(--vl-bg-subtle);
+  --vl-land-surface-hover: var(--vl-bg-subtle);
+  --vl-land-grid: var(--vl-border);
+  --vl-land-grid-strong: var(--vl-border-strong);
+  --vl-land-ink: var(--vl-ink-primary);
+  --vl-land-ink-secondary: var(--vl-ink-secondary);
+  --vl-land-ink-muted: var(--vl-ink-muted);
+  --vl-land-crimson: var(--vl-brand-crimson);
+  --vl-land-crimson-deep: var(--vl-brand-deep);
+  --vl-land-crimson-text: var(--vl-brand-crimson-text);
+  --vl-land-emerald: var(--vl-brand-teal);
+  --vl-land-emerald-text: var(--vl-success-fg);
+  --vl-land-on-crimson: var(--vl-ink-on-crimson);
+
+  --vl-land-header-bg: color-mix(in srgb, var(--vl-bg-surface) 88%, transparent);
+  --vl-land-header-border: var(--vl-border-strong);
+  --vl-land-header-dot: rgba(20, 30, 40, 0.08);
+  --vl-land-header-cta-bg: var(--vl-brand-ink);
+  --vl-land-header-cta-ink: #ffffff;
+  --vl-land-header-cta-border: var(--vl-brand-ink);
+  --vl-land-btn-hover-bg: var(--vl-brand-ink);
+  --vl-land-btn-hover-ink: #ffffff;
+  --vl-land-nav-pill-active-bg: color-mix(in srgb, var(--vl-brand-crimson) 12%, transparent);
+  --vl-land-nav-pill-hover-bg: color-mix(in srgb, var(--vl-ink-primary) 7%, transparent);
+
+  --vl-land-curtain-emerald-bg: #eef7f4;
+  --vl-land-curtain-crimson-bg: #fbf1f3;
+  --vl-land-curtain-emerald-line: rgba(15, 118, 110, 0.18);
+  --vl-land-curtain-crimson-line: rgba(180, 35, 58, 0.18);
+  --vl-land-hud-bg: color-mix(in srgb, var(--vl-bg-surface) 94%, transparent);
+  --vl-land-hud-shadow: var(--vl-shadow-md);
+  --vl-land-window-shadow: var(--vl-shadow-md);
+
   --vl-land-gutter: clamp(20px, 5vw, 72px);
   --vl-land-frame-max: 1296px;
   --vl-land-header-h: 64.8px;
 
   background-color: var(--vl-land-bg);
   color: var(--vl-land-ink);
-  color-scheme: dark;
   overflow-x: clip;
   position: relative;
+}
+
+[data-theme="dark"] .vl-landing-root {
+  --vl-land-bg: #000000;
+  --vl-land-surface: #07080a;
+  --vl-land-surface-elevated: #0d1015;
+  --vl-land-surface-hover: #090b0e;
+  --vl-land-grid: #22262c;
+  --vl-land-grid-strong: #323842;
+  --vl-land-ink: #ffffff;
+  --vl-land-ink-secondary: #a1a8b3;
+  --vl-land-ink-muted: #8e97a4;
+  --vl-land-crimson: #e11d48;
+  --vl-land-crimson-deep: #be123c;
+  --vl-land-crimson-text: #fb7185;
+  --vl-land-emerald: #10b981;
+  --vl-land-emerald-text: #18f096;
+  --vl-land-on-crimson: #ffffff;
+
+  --vl-land-header-bg: rgba(8, 10, 14, 0.8);
+  --vl-land-header-border: rgba(255, 255, 255, 0.14);
+  --vl-land-header-dot: rgba(255, 255, 255, 0.08);
+  --vl-land-header-cta-bg: #ffffff;
+  --vl-land-header-cta-ink: #000000;
+  --vl-land-header-cta-border: rgba(255, 255, 255, 0.85);
+  --vl-land-btn-hover-bg: #ffffff;
+  --vl-land-btn-hover-ink: #000000;
+  --vl-land-nav-pill-active-bg: rgba(255, 255, 255, 0.12);
+  --vl-land-nav-pill-hover-bg: rgba(255, 255, 255, 0.08);
+
+  --vl-land-curtain-emerald-bg: #030706;
+  --vl-land-curtain-crimson-bg: #070305;
+  --vl-land-curtain-emerald-line: rgba(16, 185, 129, 0.24);
+  --vl-land-curtain-crimson-line: rgba(225, 29, 72, 0.26);
+  --vl-land-hud-bg: rgba(6, 8, 11, 0.94);
+  --vl-land-hud-shadow: 0 28px 70px -14px rgba(0, 0, 0, 0.95);
+  --vl-land-window-shadow: 0 32px 90px -20px rgba(0, 0, 0, 0.95);
 }
 
 @media (max-width: 939px) {
@@ -64,17 +122,20 @@
   max-width: var(--vl-land-frame-max);
   margin-inline: auto;
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background-color: rgba(8, 10, 14, 0.78);
+  border: 1px solid var(--vl-land-header-border);
+  background-color: var(--vl-land-header-bg);
   background-image:
-    radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(120deg, rgba(225, 29, 72, 0.14), rgba(16, 185, 129, 0.08) 60%, rgba(255, 255, 255, 0.04));
+    radial-gradient(var(--vl-land-header-dot) 1px, transparent 1px),
+    linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--vl-land-crimson) 12%, transparent),
+      color-mix(in srgb, var(--vl-land-emerald) 8%, transparent) 60%,
+      transparent
+    );
   background-size: 14px 14px, 100% 100%;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  box-shadow:
-    0 18px 42px -12px rgba(0, 0, 0, 0.85),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: var(--vl-land-header-shadow);
 }
 
 .vl-land-header-cta {
@@ -88,13 +149,13 @@
   margin-right: 6px;
   padding-inline: 1.35rem;
   border-radius: 9999px;
-  background-color: #ffffff;
-  color: #000000;
+  background-color: var(--vl-land-header-cta-bg);
+  color: var(--vl-land-header-cta-ink);
   font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: -0.01em;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--vl-land-header-cta-border);
   transition: color 240ms ease, border-color 240ms ease, transform 200ms ease;
 }
 
@@ -111,8 +172,8 @@
 
 .vl-land-header-cta:hover,
 .vl-land-header-cta:focus-visible {
-  color: #ffffff;
-  border-color: #fb7185;
+  color: var(--vl-land-on-crimson);
+  border-color: var(--vl-land-crimson);
 }
 
 .vl-land-header-cta:hover::before,
@@ -136,11 +197,11 @@
   min-height: 48px;
   padding: 0.8rem 1.5rem;
   background-color: var(--vl-land-crimson);
-  color: #ffffff;
+  color: var(--vl-land-on-crimson);
   font-size: 0.9375rem;
   font-weight: 500;
   letter-spacing: -0.01em;
-  border: 1px solid #fb7185;
+  border: 1px solid var(--vl-land-crimson);
   border-radius: 0;
   cursor: pointer;
   overflow: hidden;
@@ -155,7 +216,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background-color: #ffffff;
+  background-color: var(--vl-land-btn-hover-bg);
   transform: translateX(-101%);
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 0;
@@ -169,9 +230,9 @@
 .vl-land-btn-primary:hover,
 .vl-land-btn-primary:focus-visible {
   transform: translateY(-2px);
-  border-color: #ffffff;
-  color: #000000;
-  box-shadow: 0 12px 34px -8px rgba(225, 29, 72, 0.65);
+  border-color: var(--vl-land-btn-hover-bg);
+  color: var(--vl-land-btn-hover-ink);
+  box-shadow: 0 12px 34px -8px color-mix(in srgb, var(--vl-land-crimson) 55%, transparent);
 }
 
 .vl-land-btn-primary:hover::before,
@@ -214,7 +275,7 @@
   bottom: 0;
   width: 100%;
   height: 1px;
-  background-color: var(--vl-land-crimson-bright);
+  background-color: var(--vl-land-crimson);
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -228,32 +289,32 @@
 /* ── Scroll Brightening Text Intro ─────────────────────────────────────── */
 
 .vl-land-text-intro-word {
-  color: rgba(255, 255, 255, calc(0.62 + 0.38 * var(--vl-word-lit, 1)));
+  color: color-mix(in srgb, var(--vl-land-ink) calc(58% + 42% * var(--vl-word-lit, 1)), transparent);
   transition: color 200ms ease-out;
 }
 
-/* ── Stepped Architectural Pixel-Matrix Patterns (Enlighten Signatures) ── */
+/* ── Stepped Architectural Pixel-Matrix Patterns (Theme-Adaptive) ──────── */
 
 .vl-pixel-curtain-emerald {
-  background-color: #030706;
+  background-color: var(--vl-land-curtain-emerald-bg);
   background-image:
-    linear-gradient(to right, rgba(16, 185, 129, 0.24) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(16, 185, 129, 0.24) 1px, transparent 1px),
+    linear-gradient(to right, var(--vl-land-curtain-emerald-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--vl-land-curtain-emerald-line) 1px, transparent 1px),
     repeating-linear-gradient(
       90deg,
-      rgba(24, 240, 150, 0.14) 0px,
-      rgba(24, 240, 150, 0.14) 8px,
-      rgba(16, 185, 129, 0.03) 8px,
-      rgba(16, 185, 129, 0.03) 24px,
-      rgba(24, 240, 150, 0.28) 24px,
-      rgba(24, 240, 150, 0.28) 32px,
+      color-mix(in srgb, var(--vl-land-emerald) 14%, transparent) 0px,
+      color-mix(in srgb, var(--vl-land-emerald) 14%, transparent) 8px,
+      transparent 8px,
+      transparent 24px,
+      color-mix(in srgb, var(--vl-land-emerald) 24%, transparent) 24px,
+      color-mix(in srgb, var(--vl-land-emerald) 24%, transparent) 32px,
       transparent 32px,
       transparent 48px
     ),
     repeating-linear-gradient(
       180deg,
-      rgba(225, 29, 72, 0.12) 0px,
-      rgba(225, 29, 72, 0.12) 8px,
+      color-mix(in srgb, var(--vl-land-crimson) 12%, transparent) 0px,
+      color-mix(in srgb, var(--vl-land-crimson) 12%, transparent) 8px,
       transparent 8px,
       transparent 32px
     );
@@ -261,18 +322,18 @@
 }
 
 .vl-pixel-curtain-crimson {
-  background-color: #070305;
+  background-color: var(--vl-land-curtain-crimson-bg);
   background-image:
-    linear-gradient(to right, rgba(225, 29, 72, 0.26) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(225, 29, 72, 0.26) 1px, transparent 1px),
+    linear-gradient(to right, var(--vl-land-curtain-crimson-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--vl-land-curtain-crimson-line) 1px, transparent 1px),
     repeating-linear-gradient(
       90deg,
-      rgba(251, 113, 133, 0.18) 0px,
-      rgba(251, 113, 133, 0.18) 8px,
+      color-mix(in srgb, var(--vl-land-crimson) 18%, transparent) 0px,
+      color-mix(in srgb, var(--vl-land-crimson) 18%, transparent) 8px,
       transparent 8px,
       transparent 24px,
-      rgba(16, 185, 129, 0.14) 24px,
-      rgba(16, 185, 129, 0.14) 32px,
+      color-mix(in srgb, var(--vl-land-emerald) 14%, transparent) 24px,
+      color-mix(in srgb, var(--vl-land-emerald) 14%, transparent) 32px,
       transparent 32px,
       transparent 48px
     );
@@ -281,13 +342,13 @@
 
 .vl-pixel-horizon {
   background-image:
-    linear-gradient(to top, rgba(255, 255, 255, 0.08), transparent 65%),
+    linear-gradient(to top, color-mix(in srgb, var(--vl-land-ink) 8%, transparent), transparent 65%),
     repeating-linear-gradient(
       90deg,
-      rgba(225, 29, 72, 0.34) 0px,
-      rgba(225, 29, 72, 0.34) 6px,
-      rgba(24, 240, 150, 0.16) 6px,
-      rgba(24, 240, 150, 0.16) 12px,
+      color-mix(in srgb, var(--vl-land-crimson) 34%, transparent) 0px,
+      color-mix(in srgb, var(--vl-land-crimson) 34%, transparent) 6px,
+      color-mix(in srgb, var(--vl-land-emerald) 18%, transparent) 6px,
+      color-mix(in srgb, var(--vl-land-emerald) 18%, transparent) 12px,
       transparent 12px,
       transparent 24px
     );
@@ -307,7 +368,7 @@
 }
 
 .vl-land-row:hover {
-  background-color: #090b0e;
+  background-color: var(--vl-land-surface-hover);
 }
 
 .vl-land-row-arrow {
@@ -409,7 +470,7 @@
   }
 
   .vl-land-text-intro-word {
-    color: #ffffff !important;
+    color: var(--vl-land-ink) !important;
   }
 
   .vl-landing-pulse-orb,

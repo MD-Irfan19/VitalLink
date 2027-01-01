@@ -156,7 +156,7 @@ export function GameExplorerPage() {
   return (
     <div className="min-w-0 flex flex-col gap-6">
       <PageHeader
-        eyebrow="Phase 8D · Strategic Game Analysis"
+        eyebrow="Models 3 & 4 · Strategic Game Analysis"
         title="Game Explorer"
         description="Analyze strategic sharing decisions across all 3^n profiles, pure-strategy Nash equilibria (strict vs. weak), best responses, 3×3 payoff slices, and Price of Anarchy / Stability."
         actions={

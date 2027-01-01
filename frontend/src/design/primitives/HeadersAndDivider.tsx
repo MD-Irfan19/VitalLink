@@ -95,3 +95,26 @@ export function Divider({ label, className, ...props }: DividerProps) {
   }
   return <hr className={cn("border-0 border-t border-[var(--vl-divider)]", className)} {...props} />;
 }
+
+export interface SeparatorProps extends HTMLAttributes<HTMLDivElement> {
+  orientation?: "horizontal" | "vertical";
+}
+
+export function Separator({
+  orientation = "horizontal",
+  className,
+  ...props
+}: SeparatorProps) {
+  return (
+    <div
+      role="separator"
+      aria-orientation={orientation}
+      className={cn(
+        "shrink-0 bg-[var(--vl-border)]",
+        orientation === "horizontal" ? "h-px w-full" : "h-full w-px",
+        className,
+      )}
+      {...props}
+    />
+  );
+}

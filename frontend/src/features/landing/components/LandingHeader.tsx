@@ -2,8 +2,9 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowRight, ChevronDown, Menu, Moon, Plus, Sun, X } from "lucide-react";
 import { Link } from "react-router";
 
+import { useTheme } from "@/app/themeContext";
 import { HEADER_NAV_GROUPS, type NavDropdownGroup } from "../content";
-import { useLandingTheme, useReducedMotion } from "../hooks";
+import { useReducedMotion } from "../hooks";
 
 interface LandingHeaderProps {
   visible: boolean;
@@ -11,7 +12,7 @@ interface LandingHeaderProps {
 }
 
 export function LandingHeader({ visible, onMenuOpenChange }: LandingHeaderProps) {
-  const { theme, toggleTheme } = useLandingTheme();
+  const { theme, toggleTheme } = useTheme();
   const reducedMotion = useReducedMotion();
   const [openMenu, setOpenMenu] = useState<NavDropdownGroup["id"] | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -77,7 +78,10 @@ export function LandingHeader({ visible, onMenuOpenChange }: LandingHeaderProps)
     }
   };
 
-  const handleGroupKeyDown = (groupId: NavDropdownGroup["id"], event: KeyboardEvent<HTMLButtonElement>) => {
+  const handleGroupKeyDown = (
+    groupId: NavDropdownGroup["id"],
+    event: KeyboardEvent<HTMLButtonElement>,
+  ) => {
     if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       setOpenMenu(groupId);
@@ -91,10 +95,13 @@ export function LandingHeader({ visible, onMenuOpenChange }: LandingHeaderProps)
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
       const idx = HEADER_NAV_GROUPS.findIndex((g) => g.id === groupId);
-      const prev = HEADER_NAV_GROUPS[(idx - 1 + HEADER_NAV_GROUPS.length) % HEADER_NAV_GROUPS.length];
+      const prev =
+        HEADER_NAV_GROUPS[(idx - 1 + HEADER_NAV_GROUPS.length) % HEADER_NAV_GROUPS.length];
       if (prev) setOpenMenu(prev.id);
     }
   };
+
+  const nextThemeLabel = theme === "light" ? "Switch to dark theme" : "Switch to light theme";
 
   return (
     <>
@@ -112,24 +119,24 @@ export function LandingHeader({ visible, onMenuOpenChange }: LandingHeaderProps)
                 setOpenMenu(null);
                 setMobileOpen(false);
               }}
-              className="group inline-flex items-center gap-2.5 rounded-full px-2.5 py-1.5 text-white transition-colors hover:bg-white/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e11d48]"
+              className="group inline-flex items-center gap-2.5 rounded-full px-2.5 py-1.5 text-[var(--vl-land-ink)] transition-colors hover:bg-[var(--vl-land-nav-pill-hover-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vl-focus-ring)]"
             >
               <span
                 aria-hidden="true"
-                className="relative grid h-6 w-6 grid-cols-2 grid-rows-2 rounded-lg border border-white/50 bg-black/50 p-[3px] transition-colors group-hover:border-[#fb7185]"
+                className="relative grid h-6 w-6 grid-cols-2 grid-rows-2 rounded-lg border border-[var(--vl-land-grid-strong)] bg-[var(--vl-land-surface)] p-[3px] transition-colors group-hover:border-[var(--vl-land-crimson)]"
               >
-                <span className="rounded-[2px] bg-white" />
-                <span className="rounded-[2px] bg-[#e11d48]" />
-                <span className="rounded-[2px] bg-[#e11d48]/75" />
-                <span className="rounded-[2px] bg-white/45" />
+                <span className="rounded-[2px] bg-[var(--vl-land-ink)]" />
+                <span className="rounded-[2px] bg-[var(--vl-land-crimson)]" />
+                <span className="rounded-[2px] bg-[var(--vl-land-crimson)]/70" />
+                <span className="rounded-[2px] bg-[var(--vl-land-ink)]/35" />
               </span>
-              <span className="text-[13px] font-semibold uppercase tracking-[0.2em] text-white">
+              <span className="text-[13px] font-semibold uppercase tracking-[0.2em] text-[var(--vl-land-ink)]">
                 VitalLink
               </span>
             </Link>
           </div>
 
-          {/* Right cluster: Desktop rounded pill nav dropdowns + rounded theme pill + rounded white CTA */}
+          {/* Right cluster: Desktop rounded pill nav dropdowns + theme toggle + CTA */}
           <div className="flex items-stretch gap-2">
             <nav
               aria-label="Landing navigation"
@@ -153,39 +160,39 @@ export function LandingHeader({ visible, onMenuOpenChange }: LandingHeaderProps)
                       aria-haspopup="true"
                       onClick={() => setOpenMenu(isOpen ? null : group.id)}
                       onKeyDown={(e) => handleGroupKeyDown(group.id, e)}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium tracking-[-0.01em] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e11d48] ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium tracking-[-0.01em] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vl-focus-ring)] ${
                         isOpen
-                          ? "bg-white/12 text-white ring-1 ring-white/20"
-                          : "text-[#c1c7d0] hover:bg-white/8 hover:text-white"
+                          ? "bg-[var(--vl-land-nav-pill-active-bg)] text-[var(--vl-land-ink)] ring-1 ring-[var(--vl-land-grid-strong)]"
+                          : "text-[var(--vl-land-ink-secondary)] hover:bg-[var(--vl-land-nav-pill-hover-bg)] hover:text-[var(--vl-land-ink)]"
                       }`}
                     >
                       <span>{group.label}</span>
                       <Plus
                         aria-hidden="true"
-                        className={`h-3 w-3 text-[#8c95a3] transition-transform ${
+                        className={`h-3 w-3 text-[var(--vl-land-ink-muted)] transition-transform ${
                           reducedMotion ? "" : "duration-200"
-                        } ${isOpen ? "rotate-45 text-[#fb7185]" : ""}`}
+                        } ${isOpen ? "rotate-45 text-[var(--vl-land-crimson-text)]" : ""}`}
                       />
                     </button>
 
                     {isOpen && (
                       <div
-                        className="absolute right-0 top-[calc(100%+8px)] z-50 w-80 overflow-hidden rounded-2xl border border-white/15 bg-[#090b10]/95 p-2 backdrop-blur-xl shadow-[0_24px_60px_-12px_rgba(0,0,0,0.95)]"
+                        className="absolute right-0 top-[calc(100%+8px)] z-50 w-80 overflow-hidden rounded-2xl border border-[var(--vl-land-grid-strong)] bg-[var(--vl-land-surface)]/95 p-2 backdrop-blur-xl shadow-[var(--vl-land-window-shadow)]"
                         onMouseEnter={cancelClose}
                         onMouseLeave={scheduleClose}
                       >
-                        <div className="mb-1 rounded-xl border-b border-white/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#8c95a3]">
+                        <div className="mb-1 border-b border-[var(--vl-land-grid)] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--vl-land-ink-muted)]">
                           {group.label}
                         </div>
                         <ul className="space-y-1">
                           {group.items.map((item) => {
                             const content = (
                               <>
-                                <div className="flex items-center justify-between text-[13px] font-medium text-white group-hover/item:text-[#fb7185]">
+                                <div className="flex items-center justify-between text-[13px] font-medium text-[var(--vl-land-ink)] group-hover/item:text-[var(--vl-land-crimson-text)]">
                                   <span>{item.label}</span>
                                   <ArrowRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all group-hover/item:translate-x-0 group-hover/item:opacity-100" />
                                 </div>
-                                <p className="mt-0.5 text-[11px] leading-snug text-[#a1a8b3]">
+                                <p className="mt-0.5 text-[11px] leading-snug text-[var(--vl-land-ink-secondary)]">
                                   {item.description}
                                 </p>
                               </>
@@ -196,7 +203,7 @@ export function LandingHeader({ visible, onMenuOpenChange }: LandingHeaderProps)
                                   <Link
                                     to={item.to}
                                     onClick={() => setOpenMenu(null)}
-                                    className="group/item block rounded-xl border border-transparent px-3 py-2 transition-colors hover:border-white/12 hover:bg-white/6 focus-visible:outline-2 focus-visible:outline-[#e11d48]"
+                                    className="group/item block rounded-xl border border-transparent px-3 py-2 transition-colors hover:border-[var(--vl-land-grid)] hover:bg-[var(--vl-land-surface-elevated)] focus-visible:outline-2 focus-visible:outline-[var(--vl-focus-ring)]"
                                   >
                                     {content}
                                   </Link>
@@ -204,7 +211,7 @@ export function LandingHeader({ visible, onMenuOpenChange }: LandingHeaderProps)
                                   <a
                                     href={item.to}
                                     onClick={() => setOpenMenu(null)}
-                                    className="group/item block rounded-xl border border-transparent px-3 py-2 transition-colors hover:border-white/12 hover:bg-white/6 focus-visible:outline-2 focus-visible:outline-[#e11d48]"
+                                    className="group/item block rounded-xl border border-transparent px-3 py-2 transition-colors hover:border-[var(--vl-land-grid)] hover:bg-[var(--vl-land-surface-elevated)] focus-visible:outline-2 focus-visible:outline-[var(--vl-focus-ring)]"
                                   >
                                     {content}
                                   </a>
@@ -222,11 +229,16 @@ export function LandingHeader({ visible, onMenuOpenChange }: LandingHeaderProps)
               <button
                 type="button"
                 onClick={toggleTheme}
-                aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
-                title={theme === "light" ? "Workspace theme: light (click to switch to dark)" : "Workspace theme: dark (click to switch to light)"}
-                className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/6 text-[#c1c7d0] transition-colors hover:border-white/35 hover:bg-white/12 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e11d48]"
+                aria-label={nextThemeLabel}
+                aria-pressed={theme === "dark"}
+                title={nextThemeLabel}
+                className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--vl-land-grid-strong)] bg-[var(--vl-land-surface)] text-[var(--vl-land-ink-secondary)] transition-colors hover:border-[var(--vl-land-crimson)] hover:text-[var(--vl-land-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vl-focus-ring)]"
               >
-                {theme === "light" ? <Moon className="h-3.5 w-3.5" aria-hidden="true" /> : <Sun className="h-3.5 w-3.5" aria-hidden="true" />}
+                {theme === "dark" ? (
+                  <Sun className="h-3.5 w-3.5 text-[var(--vl-brand-amber)]" aria-hidden="true" />
+                ) : (
+                  <Moon className="h-3.5 w-3.5 text-[var(--vl-land-crimson)]" aria-hidden="true" />
+                )}
               </button>
             </nav>
 
@@ -235,10 +247,15 @@ export function LandingHeader({ visible, onMenuOpenChange }: LandingHeaderProps)
               <button
                 type="button"
                 onClick={toggleTheme}
-                aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/6 text-[#c1c7d0] hover:text-white"
+                aria-label={nextThemeLabel}
+                aria-pressed={theme === "dark"}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--vl-land-grid-strong)] bg-[var(--vl-land-surface)] text-[var(--vl-land-ink-secondary)] hover:text-[var(--vl-land-ink)]"
               >
-                {theme === "light" ? <Moon className="h-3.5 w-3.5" aria-hidden="true" /> : <Sun className="h-3.5 w-3.5" aria-hidden="true" />}
+                {theme === "dark" ? (
+                  <Sun className="h-3.5 w-3.5 text-[var(--vl-brand-amber)]" aria-hidden="true" />
+                ) : (
+                  <Moon className="h-3.5 w-3.5 text-[var(--vl-land-crimson)]" aria-hidden="true" />
+                )}
               </button>
               <button
                 type="button"
@@ -246,9 +263,13 @@ export function LandingHeader({ visible, onMenuOpenChange }: LandingHeaderProps)
                 aria-controls={mobileDialogId}
                 aria-label={mobileOpen ? "Close menu" : "Open menu"}
                 onClick={() => setMobileOpen((prev) => !prev)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/6 text-white"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--vl-land-grid-strong)] bg-[var(--vl-land-surface)] text-[var(--vl-land-ink)]"
               >
-                {mobileOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
+                {mobileOpen ? (
+                  <X className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Menu className="h-4 w-4" aria-hidden="true" />
+                )}
               </button>
             </div>
 
@@ -268,34 +289,42 @@ export function LandingHeader({ visible, onMenuOpenChange }: LandingHeaderProps)
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
-          className="fixed inset-x-3 bottom-3 top-[72px] z-50 overflow-y-auto rounded-3xl border border-white/15 bg-[#06080c]/98 p-5 text-white backdrop-blur-xl shadow-2xl min-[940px]:hidden"
+          className="fixed inset-x-3 bottom-3 top-[72px] z-50 overflow-y-auto rounded-3xl border border-[var(--vl-land-grid-strong)] bg-[var(--vl-land-surface)]/98 p-5 text-[var(--vl-land-ink)] backdrop-blur-xl shadow-2xl min-[940px]:hidden"
         >
           <div className="space-y-3">
             {HEADER_NAV_GROUPS.map((group) => {
               const expanded = mobileExpanded === group.id;
               return (
-                <div key={group.id} className="overflow-hidden rounded-2xl border border-white/12 bg-white/[0.03]">
+                <div
+                  key={group.id}
+                  className="overflow-hidden rounded-2xl border border-[var(--vl-land-grid)] bg-[var(--vl-land-surface-elevated)]"
+                >
                   <button
                     type="button"
                     aria-expanded={expanded}
                     onClick={() => setMobileExpanded(expanded ? null : group.id)}
-                    className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-medium text-white"
+                    className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-medium text-[var(--vl-land-ink)]"
                   >
                     <span>{group.label}</span>
                     <ChevronDown
                       aria-hidden="true"
-                      className={`h-4 w-4 text-[#a1a8b3] transition-transform ${expanded ? "rotate-180" : ""}`}
+                      className={`h-4 w-4 text-[var(--vl-land-ink-secondary)] transition-transform ${
+                        expanded ? "rotate-180" : ""
+                      }`}
                     />
                   </button>
                   {expanded && (
-                    <ul className="border-t border-white/10 px-4 py-2">
+                    <ul className="border-t border-[var(--vl-land-grid)] px-4 py-2">
                       {group.items.map((item) => (
-                        <li key={item.label} className="border-b border-white/8 last:border-b-0">
+                        <li
+                          key={item.label}
+                          className="border-b border-[var(--vl-land-grid)] last:border-b-0"
+                        >
                           {item.kind === "route" ? (
                             <Link
                               to={item.to}
                               onClick={() => setMobileOpen(false)}
-                              className="block py-2.5 text-sm text-[#a1a8b3] hover:text-white"
+                              className="block py-2.5 text-sm text-[var(--vl-land-ink-secondary)] hover:text-[var(--vl-land-ink)]"
                             >
                               {item.label}
                             </Link>
@@ -303,7 +332,7 @@ export function LandingHeader({ visible, onMenuOpenChange }: LandingHeaderProps)
                             <a
                               href={item.to}
                               onClick={() => setMobileOpen(false)}
-                              className="block py-2.5 text-sm text-[#a1a8b3] hover:text-white"
+                              className="block py-2.5 text-sm text-[var(--vl-land-ink-secondary)] hover:text-[var(--vl-land-ink)]"
                             >
                               {item.label}
                             </a>

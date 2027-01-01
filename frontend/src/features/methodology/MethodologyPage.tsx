@@ -72,7 +72,7 @@ export function MethodologyPage() {
   return (
     <div className="min-w-0 space-y-6">
       <PageHeader
-        eyebrow="Phase 8F · Authoritative Mathematical Specification"
+        eyebrow="Models 1–5 · Authoritative Mathematical Specification"
         title="Methodology"
         description="Complete formulation connecting ABO/Rh compatibility logic, min-cost flow clearing, non-cooperative Nash analysis, Grim Trigger thresholds, and reproducible Monte Carlo evaluation."
         actions={

@@ -22,19 +22,19 @@ export function PlannedRoutePage({ route }: PlannedRoutePageProps) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={`Phase ${route.stage} · Planned Workspace`}
+        eyebrow="Planned Workspace"
         title={route.label}
         description={route.description}
         actions={
           <Badge variant="warning" dot>
-            Under Development ({route.stage})
+            Under Development
           </Badge>
         }
       />
 
       <EmptyState
-        title={`${route.label} will be implemented in Phase ${route.stage}`}
-        description="Per the Phase 8A scope boundary, interactive solvers, charts, and fabricated placeholder metrics are intentionally omitted until backend integration is wired in this stage."
+        title={`${route.label} is currently under development`}
+        description="Interactive solvers, charts, and placeholder metrics are intentionally omitted until backend integration is wired for this workspace."
         action={
           <Link to="/">
             <Button
@@ -66,7 +66,7 @@ export function PlannedRoutePage({ route }: PlannedRoutePageProps) {
           <CardHeader>
             <CardTitle>Design &amp; Correctness Guarantee</CardTitle>
             <CardDescription>
-              All outputs rendered here in Phase {route.stage} will trace directly to generated
+              All outputs rendered in this workspace will trace directly to generated
               OpenAPI schemas or published experiment bundles—zero client-side math duplication.
             </CardDescription>
           </CardHeader>

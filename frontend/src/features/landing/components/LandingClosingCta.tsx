@@ -23,7 +23,6 @@ export function LandingClosingCta() {
   }, []);
 
   const handleEnterClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    // Preserve native new-tab / window behavior on modifier or non-primary clicks
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) {
       return;
     }
@@ -34,7 +33,6 @@ export function LandingClosingCta() {
 
     event.preventDefault();
 
-    // Double-click guard
     if (pulsing || navTimerRef.current !== null) {
       return;
     }
@@ -55,12 +53,12 @@ export function LandingClosingCta() {
   return (
     <section
       aria-labelledby="closing-cta-heading"
-      className="relative overflow-hidden border-b border-[#22262c] bg-[#000000] py-24 text-white sm:py-32"
+      className="relative overflow-hidden border-b border-[var(--vl-land-grid)] bg-[var(--vl-land-bg)] py-24 text-[var(--vl-land-ink)] sm:py-32"
     >
-      {/* Bottom-Right Stepped Pixel Wave Accent (Enlighten closing section signature) */}
+      {/* Bottom-Right Stepped Pixel Wave Accent */}
       <div
         aria-hidden="true"
-        className="vl-pixel-curtain-crimson pointer-events-none absolute bottom-0 right-0 h-44 w-72 border-l border-t border-[#e11d48]/30 opacity-45 sm:h-60 sm:w-[420px]"
+        className="vl-pixel-curtain-crimson pointer-events-none absolute bottom-0 right-0 h-44 w-72 border-l border-t border-[var(--vl-land-crimson)]/30 opacity-50 sm:h-60 sm:w-[420px]"
       />
 
       <div className="vl-land-frame relative z-10">
@@ -68,19 +66,19 @@ export function LandingClosingCta() {
           data-testid="landing-cta-stage"
           data-engaged={engaged ? "true" : "false"}
           data-reveal
-          className="relative grid grid-cols-1 gap-12 border border-[#22262c] bg-[#040507]/95 p-8 sm:p-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.85fr)] lg:items-center lg:p-16"
+          className="relative grid grid-cols-1 gap-12 border border-[var(--vl-land-grid-strong)] bg-[var(--vl-land-surface)]/95 p-8 shadow-[var(--vl-shadow-sm)] sm:p-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.85fr)] lg:items-center lg:p-16"
         >
           <div>
-            <div className="mb-4 font-mono text-[11px] uppercase tracking-[0.18em] text-[#fb7185]">
+            <div className="mb-4 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--vl-land-crimson-text)]">
               + ENTER THE WORKSPACE
             </div>
             <h2
               id="closing-cta-heading"
-              className="text-balance text-[clamp(2rem,4.5vw,3.5rem)] font-medium leading-[1.06] tracking-[-0.035em] text-white"
+              className="text-balance text-[clamp(2rem,4.5vw,3.5rem)] font-medium leading-[1.06] tracking-[-0.035em] text-[var(--vl-land-ink)]"
             >
               {CLOSING_CTA_COPY.headline}
             </h2>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#a1a8b3] sm:text-lg">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--vl-land-ink-secondary)] sm:text-lg">
               {CLOSING_CTA_COPY.description}
             </p>
 
@@ -99,16 +97,16 @@ export function LandingClosingCta() {
                 <span>{CLOSING_CTA_COPY.buttonLabel}</span>
               </Link>
 
-              <span className="font-mono text-xs text-[#68707c]">
+              <span className="font-mono text-xs text-[var(--vl-land-ink-muted)]">
                 Routes straight to /overview workspace
               </span>
             </div>
           </div>
 
-          {/* Interactive 3-Hospital Link-Up Matrix (activates on hover/focus of CTA) */}
+          {/* Interactive 3-Hospital Link-Up Matrix (token & currentColor backed SVG) */}
           <div
             aria-hidden="true"
-            className="flex flex-col items-center justify-center border border-[#22262c] bg-[#000000] p-6"
+            className="flex flex-col items-center justify-center border border-[var(--vl-land-grid)] bg-[var(--vl-land-surface-elevated)] p-6 text-[var(--vl-land-ink-secondary)]"
           >
             <svg viewBox="0 0 260 150" className="h-auto w-full max-w-[260px]">
               <line
@@ -116,7 +114,7 @@ export function LandingClosingCta() {
                 y1="42"
                 x2="212"
                 y2="42"
-                stroke={engaged ? "#e11d48" : "#22262c"}
+                stroke={engaged ? "var(--vl-land-crimson)" : "var(--vl-land-grid-strong)"}
                 strokeWidth={engaged ? "2" : "1"}
                 strokeDasharray={engaged ? "none" : "4 4"}
               />
@@ -125,7 +123,7 @@ export function LandingClosingCta() {
                 y1="42"
                 x2="130"
                 y2="114"
-                stroke={engaged ? "#18f096" : "#22262c"}
+                stroke={engaged ? "var(--vl-land-emerald-text)" : "var(--vl-land-grid-strong)"}
                 strokeWidth={engaged ? "2" : "1"}
                 strokeDasharray={engaged ? "none" : "4 4"}
               />
@@ -134,7 +132,7 @@ export function LandingClosingCta() {
                 y1="42"
                 x2="130"
                 y2="114"
-                stroke={engaged ? "#e11d48" : "#22262c"}
+                stroke={engaged ? "var(--vl-land-crimson)" : "var(--vl-land-grid-strong)"}
                 strokeWidth={engaged ? "2" : "1"}
                 strokeDasharray={engaged ? "none" : "4 4"}
               />
@@ -147,16 +145,19 @@ export function LandingClosingCta() {
                 <g key={dot.id} transform={`translate(${dot.x} ${dot.y})`}>
                   <circle
                     r={engaged ? 16 : 12}
-                    fill="#07080a"
-                    stroke={engaged ? "#fb7185" : "#323842"}
+                    fill="var(--vl-land-surface)"
+                    stroke={engaged ? "var(--vl-land-crimson-text)" : "var(--vl-land-grid-strong)"}
                     strokeWidth="1.5"
                   />
-                  <circle r="4.5" fill={engaged ? "#e11d48" : "#68707c"} />
+                  <circle
+                    r="4.5"
+                    fill={engaged ? "var(--vl-land-crimson)" : "var(--vl-land-ink-muted)"}
+                  />
                   <text
                     x="0"
                     y="-22"
                     textAnchor="middle"
-                    fill="#a1a8b3"
+                    fill="currentColor"
                     fontSize="9"
                     fontFamily="ui-monospace, monospace"
                   >
@@ -165,7 +166,7 @@ export function LandingClosingCta() {
                 </g>
               ))}
             </svg>
-            <div className="mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#68707c]">
+            <div className="mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--vl-land-ink-muted)]">
               {engaged ? "3-node network linked" : "Hover CTA to link hospital ring"}
             </div>
           </div>
@@ -180,7 +181,7 @@ export function LandingClosingCta() {
           className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
         >
           <span
-            className="vl-landing-pulse-orb absolute h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#e11d48]"
+            className="vl-landing-pulse-orb absolute h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--vl-land-crimson)]"
             style={{ left: `${pulseOrigin.x}px`, top: `${pulseOrigin.y}px` }}
           />
         </div>

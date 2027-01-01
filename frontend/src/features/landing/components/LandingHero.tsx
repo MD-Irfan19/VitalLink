@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 
+import { useTheme } from "@/app/themeContext";
 import { useAnimeEntrance } from "@/lib/useAnimeMotion";
 import { HERO_COPY, INTRO_BAND_COPY } from "../content";
 import { useReducedMotion } from "../hooks";
@@ -142,16 +143,41 @@ const HERO_TELEMETRY_HUD = [
 ] as const;
 
 const HOSPITAL_PINS = [
-  { id: "H1", name: "H1 · North Metro", blood: "O- Surplus (+14u)", lat: 0.58, lon: -1.35 },
-  { id: "H2", name: "H2 · Central", blood: "A+ Deficit (-6u)", lat: 0.72, lon: 0.35 },
-  { id: "H3", name: "H3 · Mercy", blood: "AB+ Sink (-4u)", lat: 0.44, lon: 1.95 },
+  {
+    id: "H1",
+    name: "H1 · North Metro",
+    blood: "O- Surplus (+14u)",
+    role: "Universal PRBC donor buffer clearing surplus into Stage 2 network flow.",
+    lat: 0.58,
+    lon: -1.35,
+  },
+  {
+    id: "H2",
+    name: "H2 · Central",
+    blood: "A+ Deficit (-6u)",
+    role: "Receives ABO-compatible surplus capped by M2 commitment reciprocity.",
+    lat: 0.72,
+    lon: 0.35,
+  },
+  {
+    id: "H3",
+    name: "H3 · Mercy",
+    blood: "AB+ Sink (-4u)",
+    role: "Universal PRBC recipient absorbing cross-matched network transfers.",
+    lat: 0.44,
+    lon: 1.95,
+  },
 ] as const;
+
+type HospitalPinId = (typeof HOSPITAL_PINS)[number]["id"];
 
 function easeOutExpo(t: number): number {
   return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
 }
 
 export function LandingHero() {
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const reducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement | null>(null);
   const heroCopyRef = useRef<HTMLDivElement | null>(null);
@@ -161,7 +187,29 @@ export function LandingHero() {
 
   // Separate Timeline 1 (0..~460px), Timeline 2 (~460px..~1400px), and Coordination Dilemma entrance (0..1)
   const [scrollState, setScrollState] = useState({ p1: 0, p2: 0, intro: 0 });
+  const [selectedPinId, setSelectedPinId] = useState<HospitalPinId | null>(null);
+  const [hoveredPinId, setHoveredPinId] = useState<HospitalPinId | null>(null);
+  const [isDraggingGlobe, setIsDraggingGlobe] = useState(false);
+
   const angleRef = useRef(0.65);
+  const tiltRef = useRef(0.28);
+  const targetAngleRef = useRef<number | null>(null);
+  const velocityRef = useRef({ vx: 0, vy: 0 });
+  const dragStateRef = useRef<{
+    active: boolean;
+    pointerId: number;
+    lastX: number;
+    lastY: number;
+    travel: number;
+  }>({ active: false, pointerId: -1, lastX: 0, lastY: 0, travel: 0 });
+  const hoverCanvasPtRef = useRef<{ x: number; y: number } | null>(null);
+  const projectedPinsRef = useRef<{ id: HospitalPinId; px: number; py: number; visible: boolean }[]>([]);
+  const selectedPinRef = useRef<HospitalPinId | null>(null);
+  const hoveredPinRef = useRef<HospitalPinId | null>(null);
+  const redrawFrameRef = useRef<(() => void) | null>(null);
+
+  selectedPinRef.current = selectedPinId;
+  hoveredPinRef.current = hoveredPinId;
 
   const earthSamples = useMemo(() => buildDotMatrixEarth(), []);
   const statementWords = useMemo(() => INTRO_BAND_COPY.statement.split(" "), []);
@@ -281,6 +329,9 @@ export function LandingHero() {
       const cx = size / 2;
       const cy = size / 2;
       const radius = size * 0.44;
+      const pointerPt = hoverCanvasPtRef.current;
+      const curSelected = selectedPinRef.current;
+      const curHovered = hoveredPinRef.current;
 
       const rimGrad = ctx.createRadialGradient(
         cx,
@@ -290,9 +341,9 @@ export function LandingHero() {
         cy,
         radius * 1.12,
       );
-      rimGrad.addColorStop(0, "rgba(251, 113, 133, 0.22)");
-      rimGrad.addColorStop(0.58, "rgba(225, 29, 72, 0.14)");
-      rimGrad.addColorStop(0.86, "rgba(15, 6, 12, 0.45)");
+      rimGrad.addColorStop(0, isDark ? "rgba(251, 113, 133, 0.22)" : "rgba(180, 35, 58, 0.22)");
+      rimGrad.addColorStop(0.58, isDark ? "rgba(225, 29, 72, 0.14)" : "rgba(180, 35, 58, 0.12)");
+      rimGrad.addColorStop(0.86, isDark ? "rgba(15, 6, 12, 0.45)" : "rgba(247, 246, 243, 0.0)");
       rimGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = rimGrad;
       ctx.beginPath();
@@ -300,9 +351,9 @@ export function LandingHero() {
       ctx.fill();
 
       const coreGrad = ctx.createRadialGradient(cx, cy - radius * 0.45, radius * 0.1, cx, cy, radius);
-      coreGrad.addColorStop(0, "#19070d");
-      coreGrad.addColorStop(0.7, "#090306");
-      coreGrad.addColorStop(1, "#000000");
+      coreGrad.addColorStop(0, isDark ? "#19070d" : "#2f0b16");
+      coreGrad.addColorStop(0.7, isDark ? "#090306" : "#18060c");
+      coreGrad.addColorStop(1, isDark ? "#000000" : "#0e0407");
       ctx.fillStyle = coreGrad;
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -310,7 +361,7 @@ export function LandingHero() {
 
       const cosA = Math.cos(rotAngle);
       const sinA = Math.sin(rotAngle);
-      const tilt = 0.28;
+      const tilt = tiltRef.current;
       const cosT = Math.cos(tilt);
       const sinT = Math.sin(tilt);
 
@@ -327,11 +378,14 @@ export function LandingHero() {
         const py = cy - ry * radius;
         const facing = Math.max(0, rzT);
         const topLight = Math.max(0, (ry + 0.5) * 0.72);
-        const luminance = Math.min(1, facing * 0.75 + topLight * 0.55);
+        const pointerBoost = pointerPt
+          ? Math.max(0, 1 - Math.hypot(px - pointerPt.x, py - pointerPt.y) / 115) * 0.65
+          : 0;
+        const luminance = Math.min(1, facing * 0.75 + topLight * 0.55 + pointerBoost);
 
         if (pt.isLand) {
-          const sq = 2.6 + facing * 2.2;
-          if (pt.isRimHub || luminance > 0.92) {
+          const sq = 2.6 + facing * 2.2 + pointerBoost * 1.4;
+          if (pt.isRimHub || luminance > 0.9) {
             ctx.fillStyle = `rgba(255, 228, 232, ${(0.55 + luminance * 0.45).toFixed(2)})`;
           } else {
             const red = 225 + Math.round(luminance * 28);
@@ -341,8 +395,8 @@ export function LandingHero() {
           }
           ctx.fillRect(px - sq / 2, py - sq / 2, sq, sq);
         } else {
-          const sq = 1.6 + facing * 1.1;
-          ctx.fillStyle = `rgba(110, 22, 48, ${(0.12 + luminance * 0.24).toFixed(2)})`;
+          const sq = 1.6 + facing * 1.1 + pointerBoost * 0.8;
+          ctx.fillStyle = `rgba(110, 22, 48, ${(0.12 + luminance * 0.34).toFixed(2)})`;
           ctx.fillRect(px - sq / 2, py - sq / 2, sq, sq);
         }
       }
@@ -360,22 +414,34 @@ export function LandingHero() {
           ...pin,
           px: cx + rx * radius,
           py: cy - ry * radius,
-          visible: rzT > 0.05,
+          visible: rzT > 0.02,
         };
       });
+      projectedPinsRef.current = projectedPins.map((p) => ({
+        id: p.id,
+        px: p.px,
+        py: p.py,
+        visible: p.visible,
+      }));
 
       for (let i = 0; i < projectedPins.length; i += 1) {
         const a = projectedPins[i]!;
         const b = projectedPins[(i + 1) % projectedPins.length]!;
         if (!a.visible && !b.visible) continue;
+        const arcActive =
+          curSelected === null || a.id === curSelected || b.id === curSelected;
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(a.px, a.py);
         const midX = (a.px + b.px) / 2;
         const midY = (a.py + b.py) / 2 - 42;
         ctx.quadraticCurveTo(midX, midY, b.px, b.py);
-        ctx.strokeStyle = i % 2 === 0 ? "rgba(24, 240, 150, 0.78)" : "rgba(255, 228, 232, 0.75)";
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = arcActive
+          ? i % 2 === 0
+            ? "rgba(24, 240, 150, 0.92)"
+            : "rgba(255, 228, 232, 0.9)"
+          : "rgba(255, 255, 255, 0.22)";
+        ctx.lineWidth = arcActive ? 2.1 : 1.1;
         ctx.setLineDash([4, 4]);
         ctx.stroke();
         ctx.restore();
@@ -383,13 +449,39 @@ export function LandingHero() {
 
       for (const pin of projectedPins) {
         if (!pin.visible) continue;
-        ctx.fillStyle = "#18f096";
+        const isFocused = pin.id === curSelected || pin.id === curHovered;
+        if (isFocused) {
+          ctx.beginPath();
+          ctx.arc(pin.px, pin.py, 15, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(24, 240, 150, 0.16)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(24, 240, 150, 0.8)";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = isFocused ? "#ffffff" : "#18f096";
         ctx.beginPath();
-        ctx.arc(pin.px, pin.py, 5.5, 0, Math.PI * 2);
+        ctx.arc(pin.px, pin.py, isFocused ? 7 : 5.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = isFocused ? "#e11d48" : "#ffffff";
+        ctx.lineWidth = isFocused ? 2 : 1.5;
         ctx.stroke();
+
+        if (isFocused) {
+          ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+          const pillText = `${pin.id} · ${pin.blood}`;
+          const textW = ctx.measureText(pillText).width + 16;
+          const bx = Math.min(size - textW - 8, Math.max(8, pin.px + 14));
+          const by = Math.max(12, pin.py - 14);
+          ctx.fillStyle = "rgba(7, 8, 12, 0.92)";
+          ctx.fillRect(bx, by, textW, 24);
+          ctx.strokeStyle = "rgba(24, 240, 150, 0.7)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(bx, by, textW, 24);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(pillText, bx + 8, by + 15.5);
+        }
       }
 
       const arcGrad = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy);
@@ -403,10 +495,14 @@ export function LandingHero() {
       ctx.stroke();
     };
 
-    renderFrame(angleRef.current);
+    const redrawNow = () => renderFrame(angleRef.current);
+    redrawFrameRef.current = redrawNow;
+    redrawNow();
 
     if (reducedMotion || typeof window === "undefined") {
-      return;
+      return () => {
+        redrawFrameRef.current = null;
+      };
     }
 
     let rafId = 0;
@@ -415,14 +511,162 @@ export function LandingHero() {
     const animateGlobe = (now: number) => {
       const dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
-      angleRef.current = (angleRef.current + dt * 0.22) % (Math.PI * 2);
+
+      if (!dragStateRef.current.active) {
+        if (targetAngleRef.current !== null) {
+          const diff =
+            Math.atan2(
+              Math.sin(targetAngleRef.current - angleRef.current),
+              Math.cos(targetAngleRef.current - angleRef.current),
+            );
+          angleRef.current += diff * Math.min(1, dt * 6.5);
+          if (Math.abs(diff) < 0.01) {
+            targetAngleRef.current = null;
+          }
+        } else if (Math.abs(velocityRef.current.vx) > 0.0005 || Math.abs(velocityRef.current.vy) > 0.0005) {
+          angleRef.current = (angleRef.current + velocityRef.current.vx) % (Math.PI * 2);
+          tiltRef.current = Math.min(0.72, Math.max(-0.42, tiltRef.current + velocityRef.current.vy));
+          velocityRef.current.vx *= 0.93;
+          velocityRef.current.vy *= 0.91;
+        } else {
+          // Resume gentle auto-rotation unless a hospital node is actively pinned for inspection
+          if (selectedPinRef.current === null) {
+            angleRef.current = (angleRef.current + dt * 0.22) % (Math.PI * 2);
+          }
+        }
+      }
+
       renderFrame(angleRef.current);
       rafId = window.requestAnimationFrame(animateGlobe);
     };
 
     rafId = window.requestAnimationFrame(animateGlobe);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [earthSamples, reducedMotion]);
+    return () => {
+      redrawFrameRef.current = null;
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [earthSamples, isDark, reducedMotion]);
+
+  const toCanvasCoords = (clientX: number, clientY: number) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    return {
+      x: ((clientX - rect.left) / rect.width) * 680,
+      y: ((clientY - rect.top) / rect.height) * 680,
+    };
+  };
+
+  const focusHospitalPin = (pinId: HospitalPinId | null) => {
+    setSelectedPinId(pinId);
+    selectedPinRef.current = pinId;
+    if (pinId) {
+      const pin = HOSPITAL_PINS.find((p) => p.id === pinId);
+      if (pin) {
+        // Rotate longitude so sin(lon - angle) -> 0 facing the viewer (+z front when rx = 0, cos(lon - angle) -> +1 via angle = lon - PI/2)
+        const target = pin.lon - Math.PI / 2;
+        if (reducedMotion) {
+          angleRef.current = target;
+          redrawFrameRef.current?.();
+        } else {
+          targetAngleRef.current = target;
+        }
+      }
+    } else {
+      targetAngleRef.current = null;
+      if (reducedMotion) {
+        redrawFrameRef.current?.();
+      }
+    }
+  };
+
+  const handleCanvasPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    dragStateRef.current = {
+      active: true,
+      pointerId: event.pointerId,
+      lastX: event.clientX,
+      lastY: event.clientY,
+      travel: 0,
+    };
+    velocityRef.current = { vx: 0, vy: 0 };
+    targetAngleRef.current = null;
+    setIsDraggingGlobe(true);
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const handleCanvasPointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    const pt = toCanvasCoords(event.clientX, event.clientY);
+    hoverCanvasPtRef.current = pt;
+
+    if (dragStateRef.current.active) {
+      const dx = event.clientX - dragStateRef.current.lastX;
+      const dy = event.clientY - dragStateRef.current.lastY;
+      dragStateRef.current.lastX = event.clientX;
+      dragStateRef.current.lastY = event.clientY;
+      dragStateRef.current.travel += Math.hypot(dx, dy);
+
+      const dLon = -dx * 0.0085;
+      const dTilt = dy * 0.005;
+      angleRef.current = (angleRef.current + dLon) % (Math.PI * 2);
+      tiltRef.current = Math.min(0.72, Math.max(-0.42, tiltRef.current + dTilt));
+      velocityRef.current = { vx: dLon, vy: dTilt };
+      if (reducedMotion) {
+        redrawFrameRef.current?.();
+      }
+      return;
+    }
+
+    if (pt) {
+      let nearest: HospitalPinId | null = null;
+      let bestDist = 30;
+      for (const p of projectedPinsRef.current) {
+        if (!p.visible) continue;
+        const d = Math.hypot(pt.x - p.px, pt.y - p.py);
+        if (d < bestDist) {
+          bestDist = d;
+          nearest = p.id;
+        }
+      }
+      if (nearest !== hoveredPinRef.current) {
+        hoveredPinRef.current = nearest;
+        setHoveredPinId(nearest);
+        if (reducedMotion) {
+          redrawFrameRef.current?.();
+        }
+      }
+    }
+  };
+
+  const handleCanvasPointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!dragStateRef.current.active) return;
+    const clickTravel = dragStateRef.current.travel;
+    dragStateRef.current.active = false;
+    setIsDraggingGlobe(false);
+    try {
+      event.currentTarget.releasePointerCapture?.(event.pointerId);
+    } catch {
+      // ignore if capture was lost
+    }
+
+    if (clickTravel < 6 && hoveredPinRef.current) {
+      const next = selectedPinRef.current === hoveredPinRef.current ? null : hoveredPinRef.current;
+      focusHospitalPin(next);
+    }
+  };
+
+  const handleCanvasPointerLeave = () => {
+    hoverCanvasPtRef.current = null;
+    if (hoveredPinRef.current !== null) {
+      hoveredPinRef.current = null;
+      setHoveredPinId(null);
+      if (reducedMotion) {
+        redrawFrameRef.current?.();
+      }
+    }
+  };
+
+  const selectedPin = HOSPITAL_PINS.find((p) => p.id === selectedPinId) ?? null;
 
   const scrollToPlatform = () => {
     const el = document.getElementById("platform");
@@ -442,10 +686,10 @@ export function LandingHero() {
   const topCopyScale = reducedMotion ? 1 : 1 - p1 * 0.24;
   const topCopyTY = reducedMotion ? 0 : p1 * -25;
 
-  // Globe comes more forward in depth (scale 1 -> 1.14) as user scrolls into it, then pseudo-pins into Phase 2
-  const globeScale = reducedMotion ? 1 : 1 + 0.14 * p1Ease - 0.04 * p2;
-  const globeLiftSvh = reducedMotion ? 0 : p2 * 36 - p1Ease * 4.5;
-  const globeOpacity = reducedMotion ? 1 : Math.max(0, 1 - p2 * 1.15);
+  // Keep the globe solid and prominent in foreground depth until naturally scrolled past
+  const globeScale = reducedMotion ? 1 : 1 + 0.14 * p1Ease;
+  const globeLiftSvh = reducedMotion ? 0 : -p1Ease * 3;
+  const globeOpacity = 1;
 
   // Coordination Dilemma (.text-intro) scroll-driven glide + scale + sharpen + eyebrow tracking without ever staying dim
   const introBlockY = reducedMotion ? 0 : (1 - introEase) * 42;
@@ -461,7 +705,7 @@ export function LandingHero() {
     <section
       ref={sectionRef}
       aria-labelledby="landing-hero-title"
-      className="relative overflow-hidden bg-[#000000] pt-[calc(var(--vl-land-header-h)+18px)] text-white"
+      className="relative overflow-hidden bg-[var(--vl-land-bg)] pt-[calc(var(--vl-land-header-h)+18px)] text-[var(--vl-land-ink)]"
     >
       {/* Initial Flanking Crimson Gradient Auras & Subtle Drifting Telemetry Rails */}
       <div
@@ -473,8 +717,9 @@ export function LandingHero() {
         <div
           className="vl-side-aura absolute -left-24 top-16 h-[560px] w-[360px] rounded-full blur-2xl sm:w-[440px]"
           style={{
-            background:
-              "radial-gradient(ellipse at 15% 50%, rgba(225, 29, 72, 0.34), rgba(159, 18, 57, 0.14) 48%, transparent 74%)",
+            background: isDark
+              ? "radial-gradient(ellipse at 15% 50%, rgba(225, 29, 72, 0.34), rgba(159, 18, 57, 0.14) 48%, transparent 74%)"
+              : "radial-gradient(ellipse at 15% 50%, rgba(180, 35, 58, 0.16), rgba(180, 35, 58, 0.06) 48%, transparent 74%)",
           }}
         />
         {/* Right Crimson Peripheral Glow */}
@@ -482,31 +727,32 @@ export function LandingHero() {
           className="vl-side-aura absolute -right-24 top-20 h-[560px] w-[360px] rounded-full blur-2xl sm:w-[440px]"
           style={{
             animationDelay: "-3.2s",
-            background:
-              "radial-gradient(ellipse at 85% 50%, rgba(225, 29, 72, 0.34), rgba(159, 18, 57, 0.14) 48%, transparent 74%)",
+            background: isDark
+              ? "radial-gradient(ellipse at 85% 50%, rgba(225, 29, 72, 0.34), rgba(159, 18, 57, 0.14) 48%, transparent 74%)"
+              : "radial-gradient(ellipse at 85% 50%, rgba(180, 35, 58, 0.16), rgba(180, 35, 58, 0.06) 48%, transparent 74%)",
           }}
         />
 
         {/* Left & Right Subtle Architectural Laser Telemetry Rails */}
-        <div className="absolute left-[clamp(18px,4.5vw,64px)] top-28 hidden h-[520px] w-px bg-gradient-to-b from-transparent via-[#e11d48]/40 to-transparent md:block">
-          <span className="vl-side-beam-down absolute -left-[1.5px] top-0 block h-24 w-[4px] rounded-full bg-gradient-to-b from-transparent via-[#fb7185] to-transparent shadow-[0_0_16px_rgba(251,113,133,0.9)]" />
+        <div className="absolute left-[clamp(18px,4.5vw,64px)] top-28 hidden h-[520px] w-px bg-gradient-to-b from-transparent via-[var(--vl-land-crimson)]/40 to-transparent md:block">
+          <span className="vl-side-beam-down absolute -left-[1.5px] top-0 block h-24 w-[4px] rounded-full bg-gradient-to-b from-transparent via-[var(--vl-land-crimson-text)] to-transparent shadow-[0_0_16px_color-mix(in_srgb,var(--vl-land-crimson)_70%,transparent)]" />
         </div>
-        <div className="absolute left-[clamp(44px,7.5vw,108px)] top-44 hidden h-[380px] w-px bg-gradient-to-b from-transparent via-[#22262c] to-transparent lg:block">
+        <div className="absolute left-[clamp(44px,7.5vw,108px)] top-44 hidden h-[380px] w-px bg-gradient-to-b from-transparent via-[var(--vl-land-grid)] to-transparent lg:block">
           <span
-            className="vl-side-beam-up absolute -left-[1px] top-0 block h-16 w-[3px] rounded-full bg-gradient-to-t from-transparent via-[#e11d48]/80 to-transparent"
+            className="vl-side-beam-up absolute -left-[1px] top-0 block h-16 w-[3px] rounded-full bg-gradient-to-t from-transparent via-[var(--vl-land-crimson)]/80 to-transparent"
             style={{ animationDelay: "-2.6s" }}
           />
         </div>
 
-        <div className="absolute right-[clamp(18px,4.5vw,64px)] top-28 hidden h-[520px] w-px bg-gradient-to-b from-transparent via-[#e11d48]/40 to-transparent md:block">
+        <div className="absolute right-[clamp(18px,4.5vw,64px)] top-28 hidden h-[520px] w-px bg-gradient-to-b from-transparent via-[var(--vl-land-crimson)]/40 to-transparent md:block">
           <span
-            className="vl-side-beam-up absolute -left-[1.5px] top-0 block h-24 w-[4px] rounded-full bg-gradient-to-t from-transparent via-[#fb7185] to-transparent shadow-[0_0_16px_rgba(251,113,133,0.9)]"
+            className="vl-side-beam-up absolute -left-[1.5px] top-0 block h-24 w-[4px] rounded-full bg-gradient-to-t from-transparent via-[var(--vl-land-crimson-text)] to-transparent shadow-[0_0_16px_color-mix(in_srgb,var(--vl-land-crimson)_70%,transparent)]"
             style={{ animationDelay: "-1.4s" }}
           />
         </div>
-        <div className="absolute right-[clamp(44px,7.5vw,108px)] top-44 hidden h-[380px] w-px bg-gradient-to-b from-transparent via-[#22262c] to-transparent lg:block">
+        <div className="absolute right-[clamp(44px,7.5vw,108px)] top-44 hidden h-[380px] w-px bg-gradient-to-b from-transparent via-[var(--vl-land-grid)] to-transparent lg:block">
           <span
-            className="vl-side-beam-down absolute -left-[1px] top-0 block h-16 w-[3px] rounded-full bg-gradient-to-b from-transparent via-[#18f096]/65 to-transparent"
+            className="vl-side-beam-down absolute -left-[1px] top-0 block h-16 w-[3px] rounded-full bg-gradient-to-b from-transparent via-[var(--vl-land-emerald-text)]/70 to-transparent"
             style={{ animationDelay: "-4.1s" }}
           />
         </div>
@@ -524,25 +770,25 @@ export function LandingHero() {
         >
           <div
             data-hero-enter
-            className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#22262c] bg-[#07080a] px-4 py-1.5 font-mono text-xs uppercase tracking-[0.16em] text-[#d1d5db]"
+            className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[var(--vl-land-grid-strong)] bg-[var(--vl-land-surface)] px-4 py-1.5 font-mono text-xs uppercase tracking-[0.16em] text-[var(--vl-land-ink-secondary)] shadow-[var(--vl-shadow-xs)]"
           >
-            <span className="h-2 w-2 rounded-full bg-[#e11d48]" aria-hidden="true" />
+            <span className="h-2 w-2 rounded-full bg-[var(--vl-land-crimson)]" aria-hidden="true" />
             <span>{HERO_COPY.badge}</span>
           </div>
 
           <h1
             id="landing-hero-title"
             data-hero-enter
-            className="text-balance text-[clamp(2.6rem,6.6vw,5.15rem)] font-medium leading-[1.02] tracking-[-0.04em] text-white"
+            className="text-balance text-[clamp(2.6rem,6.6vw,5.15rem)] font-medium leading-[1.02] tracking-[-0.04em] text-[var(--vl-land-ink)]"
           >
             {HERO_COPY.headlineLine1}
             <br />
-            <span className="text-[#fb7185]">{HERO_COPY.headlineLine2}</span>
+            <span className="text-[var(--vl-land-crimson-text)]">{HERO_COPY.headlineLine2}</span>
           </h1>
 
           <p
             data-hero-enter
-            className="mt-6 max-w-2xl text-balance text-lg leading-relaxed text-[#b4bac4] sm:text-xl"
+            className="mt-6 max-w-2xl text-balance text-lg leading-relaxed text-[var(--vl-land-ink-secondary)] sm:text-xl"
           >
             {HERO_COPY.subtext}
           </p>
@@ -559,12 +805,12 @@ export function LandingHero() {
       {/* Giant Enlighten-Scale Dotted Continent Globe + Staggered Scroll Telemetry HUD */}
       <div className="relative z-30 mx-auto mt-8 max-w-[1296px] px-4 sm:mt-10">
         <div className="relative mx-auto flex min-h-[420px] items-center justify-center sm:min-h-[680px]">
-          {/* Giant 680px Revolving Pixel-Grid Earth Sphere bringing itself forward as user scrolls */}
+          {/* Giant 680px Interactive Revolving Pixel-Grid Earth Sphere */}
           <div
             data-testid="landing-hero-network"
             data-motion={reducedMotion ? "reduced" : "animated"}
-            role="img"
-            aria-label="Revolving halftone dot-matrix blood-sharing hospital network globe with H1, H2, and H3 exchange routes"
+            role="region"
+            aria-label="Interactive revolving blood-sharing hospital network globe with H1, H2, and H3 exchange routes"
             style={{
               transform: reducedMotion
                 ? undefined
@@ -575,8 +821,19 @@ export function LandingHero() {
           >
             <canvas
               ref={canvasRef}
-              className="h-full w-full select-none"
-              aria-hidden="true"
+              onPointerDown={handleCanvasPointerDown}
+              onPointerMove={handleCanvasPointerMove}
+              onPointerUp={handleCanvasPointerUp}
+              onPointerCancel={handleCanvasPointerUp}
+              onPointerLeave={handleCanvasPointerLeave}
+              className={`h-full w-full select-none touch-pan-y ${
+                isDraggingGlobe
+                  ? "cursor-grabbing"
+                  : hoveredPinId
+                    ? "cursor-pointer"
+                    : "cursor-grab"
+              }`}
+              aria-label="Drag to rotate globe or click a hospital node to inspect routes"
             />
           </div>
 
@@ -600,8 +857,10 @@ export function LandingHero() {
                   opacity: opacityVal,
                   transform: `translate3d(${translateX.toFixed(1)}px, ${translateY.toFixed(1)}px, 0) scale(${scaleVal.toFixed(3)})`,
                   filter: blurPx > 0.2 ? `blur(${blurPx.toFixed(1)}px)` : "none",
+                  backgroundColor: "var(--vl-land-hud-bg)",
+                  boxShadow: "var(--vl-land-hud-shadow)",
                 }}
-                className={`${hud.position} w-76 overflow-hidden rounded-2xl border border-[#2b303a] bg-[#06080b]/94 p-5 backdrop-blur-xl shadow-[0_28px_70px_-14px_rgba(0,0,0,0.95)] transition-colors duration-200 hover:border-[#fb7185]/75 will-change-transform`}
+                className={`${hud.position} w-76 overflow-hidden rounded-2xl border border-[var(--vl-land-grid-strong)] p-5 backdrop-blur-xl transition-colors duration-200 hover:border-[var(--vl-land-crimson)] will-change-transform`}
               >
                 {/* Top animated scroll-lock indicator beam */}
                 <span
@@ -609,45 +868,117 @@ export function LandingHero() {
                   style={{ width: `${lineWidthPct}%` }}
                   className={`absolute left-0 top-0 block h-[2px] ${
                     hud.accent === "emerald"
-                      ? "bg-gradient-to-r from-[#10b981] to-[#18f096]"
-                      : "bg-gradient-to-r from-[#e11d48] to-[#fb7185]"
+                      ? "bg-gradient-to-r from-[var(--vl-land-emerald)] to-[var(--vl-land-emerald-text)]"
+                      : "bg-gradient-to-r from-[var(--vl-land-crimson)] to-[var(--vl-land-crimson-text)]"
                   }`}
                 />
                 <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.14em]">
-                  <span className={hud.accent === "emerald" ? "text-[#18f096]" : "text-[#fb7185]"}>
+                  <span
+                    className={
+                      hud.accent === "emerald"
+                        ? "text-[var(--vl-land-emerald-text)]"
+                        : "text-[var(--vl-land-crimson-text)]"
+                    }
+                  >
                     {hud.code}
                   </span>
                   <span
                     aria-hidden="true"
                     className={`h-2 w-2 rounded-full ${
                       hud.accent === "emerald"
-                        ? "bg-[#18f096] shadow-[0_0_10px_#18f096]"
-                        : "bg-[#e11d48] shadow-[0_0_10px_#e11d48]"
+                        ? "bg-[var(--vl-land-emerald-text)] shadow-[0_0_10px_var(--vl-land-emerald)]"
+                        : "bg-[var(--vl-land-crimson)] shadow-[0_0_10px_var(--vl-land-crimson)]"
                     }`}
                   />
                 </div>
-                <figcaption className="mt-2.5 text-xl font-semibold tracking-[-0.02em] text-white">
+                <figcaption className="mt-2.5 text-xl font-semibold tracking-[-0.02em] text-[var(--vl-land-ink)]">
                   {hud.metric}
                 </figcaption>
-                <p className="mt-1.5 text-sm leading-snug text-[#a1a8b3]">{hud.detail}</p>
+                <p className="mt-1.5 text-sm leading-snug text-[var(--vl-land-ink-secondary)]">
+                  {hud.detail}
+                </p>
               </figure>
             );
           })}
         </div>
 
+        {/* Interactive Hospital Globe Focus Bar (Drag + Click-to-Inspect) */}
+        <div className="relative z-30 mx-auto mt-4 flex max-w-2xl flex-col items-center gap-3 text-center">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              aria-pressed={selectedPinId === null}
+              onClick={() => focusHospitalPin(null)}
+              className={`rounded-full border px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vl-focus-ring)] ${
+                selectedPinId === null
+                  ? "border-[var(--vl-land-crimson)] bg-[var(--vl-land-crimson)] text-[var(--vl-land-on-crimson)]"
+                  : "border-[var(--vl-land-grid-strong)] bg-[var(--vl-land-surface)] text-[var(--vl-land-ink-secondary)] hover:text-[var(--vl-land-ink)]"
+              }`}
+            >
+              All Routes
+            </button>
+            {HOSPITAL_PINS.map((pin) => {
+              const isSelected = selectedPinId === pin.id;
+              return (
+                <button
+                  key={pin.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => focusHospitalPin(isSelected ? null : pin.id)}
+                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vl-focus-ring)] ${
+                    isSelected
+                      ? "border-[var(--vl-land-emerald)] bg-[var(--vl-land-surface-elevated)] text-[var(--vl-land-ink)] ring-1 ring-[var(--vl-land-emerald)]"
+                      : "border-[var(--vl-land-grid-strong)] bg-[var(--vl-land-surface)] text-[var(--vl-land-ink-secondary)] hover:border-[var(--vl-land-crimson)] hover:text-[var(--vl-land-ink)]"
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 rounded-full ${
+                      isSelected ? "bg-[var(--vl-land-emerald-text)]" : "bg-[var(--vl-land-crimson)]"
+                    }`}
+                  />
+                  <span>{pin.name}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            aria-live="polite"
+            className="rounded-xl border border-[var(--vl-land-grid)] bg-[var(--vl-land-surface)] px-4 py-2 text-xs text-[var(--vl-land-ink-secondary)]"
+          >
+            {selectedPin ? (
+              <span>
+                <strong className="font-mono text-[var(--vl-land-ink)]">{selectedPin.name}</strong>{" "}
+                <span className="text-[var(--vl-land-emerald-text)]">({selectedPin.blood})</span> —{" "}
+                {selectedPin.role}
+              </span>
+            ) : (
+              <span>Drag the globe to spin in 3D or click a hospital node to inspect its PRBC flow role.</span>
+            )}
+          </div>
+        </div>
+
         {/* Clean Responsive Telemetry Strip for <lg screens */}
         <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
           {HERO_TELEMETRY_HUD.map((hud) => (
-            <div key={hud.id} className="rounded-xl border border-[#22262c] bg-[#060709] p-4">
+            <div
+              key={hud.id}
+              className="rounded-xl border border-[var(--vl-land-grid)] bg-[var(--vl-land-surface)] p-4"
+            >
               <div
                 className={`font-mono text-[11px] uppercase tracking-[0.14em] ${
-                  hud.accent === "emerald" ? "text-[#18f096]" : "text-[#fb7185]"
+                  hud.accent === "emerald"
+                    ? "text-[var(--vl-land-emerald-text)]"
+                    : "text-[var(--vl-land-crimson-text)]"
                 }`}
               >
                 {hud.code}
               </div>
-              <div className="mt-1.5 text-lg font-semibold text-white">{hud.metric}</div>
-              <p className="mt-1 text-sm text-[#a1a8b3]">{hud.detail}</p>
+              <div className="mt-1.5 text-lg font-semibold text-[var(--vl-land-ink)]">
+                {hud.metric}
+              </div>
+              <p className="mt-1 text-sm text-[var(--vl-land-ink-secondary)]">{hud.detail}</p>
             </div>
           ))}
         </div>
@@ -656,7 +987,7 @@ export function LandingHero() {
       {/* Scroll-Driven Text Intro Band + Bottom Stepped Pixel Horizon */}
       <div
         ref={introTriggerRef}
-        className="text-intro relative z-30 mt-4 flex min-h-[54vh] flex-col justify-between border-t border-[#22262c] bg-[#000000] pt-16 sm:min-h-[60vh] sm:pt-24"
+        className="text-intro relative z-30 mt-4 flex min-h-[54vh] flex-col justify-between border-t border-[var(--vl-land-grid)] bg-[var(--vl-land-bg)] pt-16 sm:min-h-[60vh] sm:pt-24"
       >
         <div
           style={{
@@ -669,14 +1000,14 @@ export function LandingHero() {
               transform: `translate3d(0, ${introEyebrowY.toFixed(1)}px, 0)`,
               letterSpacing: `${introEyebrowTrackingEm.toFixed(3)}em`,
             }}
-            className="mb-4 font-mono text-xs uppercase text-[#fb7185] will-change-transform"
+            className="mb-4 font-mono text-xs uppercase text-[var(--vl-land-crimson-text)] will-change-transform"
           >
             + THE COORDINATION DILEMMA
           </div>
           <div
             aria-hidden="true"
             style={{ width: `${introAccentWidthPx}px` }}
-            className="mx-auto mb-6 h-[2px] bg-gradient-to-r from-[#e11d48] via-[#fb7185] to-[#18f096]"
+            className="mx-auto mb-6 h-[2px] bg-gradient-to-r from-[var(--vl-land-crimson)] via-[var(--vl-land-crimson-text)] to-[var(--vl-land-emerald-text)]"
           />
           <div
             ref={introWordsRef}

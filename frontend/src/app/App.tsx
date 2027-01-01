@@ -1,6 +1,6 @@
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
-import { Suspense, lazy, useState } from "react";
-import { BrowserRouter, Link, Navigate, Outlet, Route, Routes } from "react-router";
+import { Suspense, lazy, useLayoutEffect, useState } from "react";
+import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation } from "react-router";
 
 import { createVitalLinkQueryClient } from "@/api/queries";
 import { Button, Card, CardContent, EmptyState, LoadingIndicator } from "@/design/primitives";
@@ -52,9 +52,27 @@ function AppShellLayout() {
   );
 }
 
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+
+  useLayoutEffect(() => {
+    if (hash) return;
+    try {
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    } catch {
+      // jsdom does not implement window.scrollTo
+    }
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [pathname, hash]);
+
+  return null;
+}
+
 export function AppRoutes() {
   return (
     <>
+      <ScrollToTop />
       <RouteMetadataSync />
       <Routes>
         <Route
@@ -62,7 +80,7 @@ export function AppRoutes() {
           element={
             <Suspense
               fallback={
-                <div className="flex min-h-screen items-center justify-center bg-[#000000] text-[#ffffff]">
+                <div className="flex min-h-screen items-center justify-center bg-[var(--vl-bg-canvas)] text-[var(--vl-ink-primary)]">
                   <LoadingIndicator label="Loading VitalLink…" />
                 </div>
               }

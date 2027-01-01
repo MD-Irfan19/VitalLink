@@ -58,7 +58,7 @@ export function ScenarioLabPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow="Phase 8C · Live Optimization Workspace"
+        eyebrow="Model 2 · Live Optimization Workspace"
         title="Scenario Lab & Network View"
         description="Configure up to three synthetic hospitals across eight ABO/Rh blood groups, toggle access mechanisms (M0–M3-pool) and sharing commitments (0, 0.5, 1), and inspect backend min-cost flow allocations."
         actions={

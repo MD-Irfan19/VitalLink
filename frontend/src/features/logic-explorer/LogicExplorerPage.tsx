@@ -57,7 +57,7 @@ export function LogicExplorerPage() {
   return (
     <div className="min-w-0 space-y-8">
       <PageHeader
-        eyebrow="Phase 8B · Model 1 Predicate Logic"
+        eyebrow="Model 1 · Predicate Logic"
         title="Logic Explorer"
         description="Inspect the ABO/Rh PRBC compatibility relation derived from antigen-set inclusion Ant(g) ⊆ Ant(r), examine step-by-step pair derivations, navigate the 8-group Hasse lattice, and review formal properties T1–T7."
         actions={

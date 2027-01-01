@@ -18,11 +18,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[var(--vl-brand-crimson)] text-[var(--vl-ink-on-crimson)] border border-transparent hover:bg-[var(--vl-brand-crimson-hover)] hover:shadow-[0_6px_18px_rgba(180,35,58,0.24)] active:bg-[var(--vl-brand-deep)] shadow-[var(--vl-shadow-xs)]",
+    "bg-[var(--vl-brand-crimson)] text-[var(--vl-ink-on-crimson)] border border-transparent hover:bg-[var(--vl-brand-crimson-hover)] active:bg-[var(--vl-brand-deep)] shadow-[var(--vl-shadow-xs)]",
   accent:
-    "bg-[var(--vl-brand-deep)] text-[var(--vl-ink-on-deep)] border border-transparent hover:bg-[var(--vl-brand-deep-hover)] hover:shadow-[0_6px_18px_rgba(121,29,50,0.26)] shadow-[var(--vl-shadow-xs)]",
+    "bg-[var(--vl-brand-deep)] text-[var(--vl-ink-on-deep)] border border-transparent hover:bg-[var(--vl-brand-deep-hover)] shadow-[var(--vl-shadow-xs)]",
   secondary:
-    "bg-[var(--vl-bg-surface)] text-[var(--vl-ink-primary)] border border-[var(--vl-border-strong)] hover:bg-[var(--vl-bg-subtle)] hover:border-[var(--vl-brand-crimson)]/50 active:bg-[var(--vl-divider)] shadow-[var(--vl-shadow-xs)]",
+    "bg-[var(--vl-bg-surface)] text-[var(--vl-ink-primary)] border border-[var(--vl-border)] hover:bg-[var(--vl-bg-subtle)] hover:border-[var(--vl-border-strong)] active:bg-[var(--vl-divider)] shadow-[var(--vl-shadow-xs)]",
   ghost:
     "bg-transparent text-[var(--vl-ink-secondary)] border border-transparent hover:bg-[var(--vl-bg-subtle)] hover:text-[var(--vl-ink-primary)]",
   danger:

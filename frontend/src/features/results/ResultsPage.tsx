@@ -60,7 +60,7 @@ export function ResultsPage() {
   return (
     <div className="min-w-0 flex flex-col gap-6">
       <PageHeader
-        eyebrow="Phase 8E · Empirical Results & Repeated Game"
+        eyebrow="Model 5 · Empirical Results & Repeated Game"
         title="Results & Experiments"
         description="Explore verified published offline experiments: cross-mechanism comparisons with confidence intervals, Price of Anarchy / Stability, E7 CRN sensitivity heatmaps, and Model 4 Grim Trigger thresholds."
         actions={

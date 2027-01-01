@@ -25,7 +25,7 @@ export function LandingPage() {
     <div className="vl-landing-root min-h-screen">
       <a
         href="#landing-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:bg-[#e11d48] focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:bg-[var(--vl-land-crimson)] focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--vl-land-on-crimson)]"
       >
         Skip to main content
       </a>

@@ -1,13 +1,4 @@
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
-
-import {
-  THEME_STORAGE_KEY,
-  ThemeContext,
-  applyThemeToDocument,
-  resolveInitialTheme,
-  type ThemeMode,
-} from "@/app/themeContext";
-import { writeStorageItem } from "@/lib/storage";
+import { useEffect, useRef, useState } from "react";
 
 export function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(() => {
@@ -29,29 +20,6 @@ export function useReducedMotion(): boolean {
   }, []);
 
   return reduced;
-}
-
-/**
- * Safely connects to ThemeProvider when mounted inside App, and falls back to
- * document/storage theme handling when rendered standalone in unit tests.
- */
-export function useLandingTheme(): { theme: ThemeMode; toggleTheme: () => void } {
-  const ctx = useContext(ThemeContext);
-  const [localTheme, setLocalTheme] = useState<ThemeMode>(() => resolveInitialTheme());
-
-  const toggleLocal = useCallback(() => {
-    setLocalTheme((prev) => {
-      const next: ThemeMode = prev === "light" ? "dark" : "light";
-      applyThemeToDocument(next);
-      writeStorageItem(THEME_STORAGE_KEY, next);
-      return next;
-    });
-  }, []);
-
-  if (ctx) {
-    return { theme: ctx.theme, toggleTheme: ctx.toggleTheme };
-  }
-  return { theme: localTheme, toggleTheme: toggleLocal };
 }
 
 /**
